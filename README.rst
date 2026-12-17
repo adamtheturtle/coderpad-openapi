@@ -119,3 +119,15 @@ Initial specification SHA-256:
 ``7e0533867d8ad85b0725e2c45b84f0085ec907e4930eea94a8c34f51440baf2b``.
 
 See ``LICENSE`` for the original license and attribution.
+
+Interview and Screen review workflows
+-------------------------------------
+
+Interview includes the content catalogue and vocabulary, organization pad
+feedback, external question insertion, pad artifacts and final file text.
+Clients should handle pending artifacts and file bodies separately from
+successful downloads. Artifact links expire and may contain private data.
+
+Screen includes campaign insights, automation reads and replacements, and
+question playback with optional verbose events. Saving automation replaces
+the entire configuration. Setting ``enabled`` to false removes it.

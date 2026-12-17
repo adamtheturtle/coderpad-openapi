@@ -2927,6 +2927,15 @@
                 "$ref": "#/components/schemas/QuestionPadType"
               }
             }
+          },
+          {
+            "name": "is_draft",
+            "in": "query",
+            "description": "Return draft questions instead of published ones.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       },
@@ -4876,7 +4885,22 @@
           "401": {
             "description": "Invalid API key."
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only list entries of this type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "single_file",
+                "project_template"
+              ]
+            }
+          }
+        ]
       }
     },
     "/api/languages/{language}": {
@@ -4908,6 +4932,522 @@
               "type": "string"
             },
             "description": "Language key or project-template slug, for example multifile_python."
+          }
+        ]
+      }
+    },
+    "/api/pads/{id}/add_question": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PadId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Pads"
+        ],
+        "operationId": "addExternalQuestionToPad",
+        "summary": "Add an external question to a pad",
+        "description": "Adds a question that lives outside CoderPad (in your ATS or question bank) to a pad as a new environment, with the starter code you send. The pad switches to that environment. Each call creates a new environment, even for the same `question_id`.\n\nYou can add questions to your own pads. Organization owners can add questions to any pad of their organization.\n\nStarter code is `contents` for a single-file language, or `file_contents` for a project template (`language` set to a template slug such as `multifile_python`). `file_contents` is merged over the template's files: a file replaces the template file with the same path, and `\"delete\": true` drops a template file. Inline `file_contents` is bounded: at most 400 files and 4 MiB of text per call, and every file needs `contents`, a `url`, or `\"delete\": true`.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddExternalQuestionRequest"
+              },
+              "example": {
+                "question_id": "ats-4812",
+                "title": "Two Sum",
+                "language": "multifile_python",
+                "candidate_instructions": [
+                  {
+                    "instructions": "Return the indices of the two numbers that add up to the target."
+                  }
+                ],
+                "file_contents": [
+                  {
+                    "path": "src/two_sum.py",
+                    "contents": "def two_sum(nums, target):\n    pass\n"
+                  },
+                  {
+                    "path": "README.md",
+                    "delete": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The question was added to the pad."
+          },
+          "400": {
+            "description": "The request is invalid; `message` says which field. Among others, `language` is not a language key or project template slug, a `file_contents` entry has no `path`, or a `file_contents` entry has neither `contents`, nor `url`, nor `delete` set to true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "Bad request: file_contents[2] (src/empty.py) has no contents; every file needs text, a url or delete: true"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/content_items/vocabulary": {
+      "get": {
+        "tags": [
+          "Content catalogue"
+        ],
+        "operationId": "getContentItemsVocabulary",
+        "summary": "Retrieve the catalogue vocabulary",
+        "description": "The values a catalogue item's metadata refers to: the CoderPad question tags with their ids, the language keys, the project template slugs, the difficulty table and the dashboard URL templates the catalogue links to. The same for every account; carries no organization data.\n\nAnswers 404 unless CoderPad has enabled the content catalogue for your organization.\n",
+        "responses": {
+          "200": {
+            "description": "The vocabulary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentItemsVocabularyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ContentCatalogueDisabled"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/pads/{id}/artifacts": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PadId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Pads"
+        ],
+        "operationId": "getPadArtifacts",
+        "summary": "List a pad's artifacts",
+        "description": "Lists the files CoderPad derives from a pad once it is over \u2014 its session summary, transcript, AI chats, events, each environment's files at the start and at the end with the diff between them, the drawing board, and any files uploaded to the pad's review \u2014 each with a signed URL valid for 24 hours.\n\nArtifacts exist for pads that have ended and for take-homes the candidate has submitted (whether or not the review has been finished). They are generated when the pad reaches that point; until they are, the response is `202` and you can poll. Only the pad owner can list them: they carry the raw interview content, question solutions and private interviewer AI chats, so other members of your organization get `404`.\n",
+        "responses": {
+          "200": {
+            "description": "The artifact index.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Ok"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PadArtifactsIndex"
+                    }
+                  ]
+                },
+                "example": {
+                  "status": "OK",
+                  "pad": "demo",
+                  "version": 1,
+                  "generated_at": "2026-01-01T00:00:00Z",
+                  "artifacts": []
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The artifacts are not available yet. `generating` means a generation is in flight (poll again in a few seconds); `failed` means the last generation failed and will not be retried automatically.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "generating",
+                        "failed"
+                      ]
+                    },
+                    "progress": {
+                      "type": "object",
+                      "description": "Where the generation is, when known.",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "description": "`queued`, `export`, `conversations`, `environments`, `events` or `finalize`."
+                        },
+                        "environments_done": {
+                          "type": "integer"
+                        },
+                        "environments_total": {
+                          "type": "integer"
+                        },
+                        "started_at": {
+                          "$ref": "#/components/schemas/Timestamp"
+                        },
+                        "updated_at": {
+                          "$ref": "#/components/schemas/Timestamp"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "generating",
+                  "progress": {
+                    "stage": "environments",
+                    "environments_done": 1,
+                    "environments_total": 3
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "The pad does not exist or you are not its owner, artifacts are not enabled for your account, or the pad's data is gone and there is nothing to generate them from.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "Pad not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The pad is not over yet \u2014 it has not ended, or the take-home has not been submitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "Artifacts are only available for ended pads and submitted take-homes"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/pad_environments/{id}/file": {
+      "get": {
+        "tags": [
+          "Pad environments"
+        ],
+        "operationId": "getPadEnvironmentFile",
+        "summary": "Retrieve the body of a file",
+        "description": "Returns the final text of one file of a pad environment, as `text/plain; charset=utf-8`. This is the `url` of a `cold` or `hot` file in `GET /pad_environments/{id}` and also works for files whose `contents` are inline.\n\nThe body of a `cold` or `hot` file is the file's final state, available once the pad has ended: before that the request answers 422; right after the pad ended, while the final state is still being prepared (usually under a minute), it answers 202 with `\"status\": \"preparing\"` \u2014 retry shortly. A file whose `contents` are inline answers 200 at any time.\n\nTwo states are terminal, and never answer `preparing`: 503 when final file states are not enabled for the pad's owner, 410 when the pad's data has been archived and wiped and there is no archive left to prepare the file from.\n\nThe same access rule as the pad environment applies. Binary, large and link files have no text body and answer 404, as does a file that is not in the environment.\n",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The pad environment ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": true,
+            "description": "The file, identified by the Base64 encoding of its `path` in `file_contents` (for example `c3JjL21haW4ucHk=` for `src/main.py`). The `url` of a cold file carries it already.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The text of the file.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "print(42)"
+              }
+            }
+          },
+          "202": {
+            "description": "The pad has ended and the file's final state is being prepared; retry shortly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "preparing"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "File contents are being prepared",
+                  "status": "preparing"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "description": "The pad's data has been archived and wiped, and no archive remains to prepare the file from. Terminal \u2014 do not retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "This pad's data has been archived and wiped, and there is no archive to read the file from"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The pad has not ended yet, so a `cold` or `hot` file has no final text to serve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "File contents are available once the pad has ended"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Final file states are not enabled for the pad's owner, so a `cold` or `hot` file has no body to serve. Terminal \u2014 do not retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "ERROR",
+                  "message": "File contents are not available for this pad"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/content_items": {
+      "get": {
+        "tags": [
+          "Content catalogue"
+        ],
+        "operationId": "listContentItems",
+        "summary": "List the question bank as catalogue items",
+        "description": "Lists the questions visible to you as catalogue items: metadata only (identity, title, language, difficulty, visibility, draft state, whether evaluator-only material such as a solution exists), in the shape of CoderPad Hire's `content-item.v1` contract. An organization owner sees every question of the organization; a member sees the shared ones and their own, exactly as `GET /questions` does.\n\n`library=org` (the default) lists your organization's questions. `library=coderpad` lists CoderPad's published example questions \u2014 the ones your example bank shows \u2014 when your plan includes them.\n\nItems are ordered by `seen_at`, oldest change first, and pages are followed through the `next_page` URL, which carries a `cursor` positioned after the last item of the page (not a page number: a question edited while you page is listed again behind the cursor instead of displacing another one). To poll for changes, keep the greatest `seen_at` you processed and pass it as `updated_since` on the next call: only questions changed after it are returned.\n\nAnswers 404 unless CoderPad has enabled the content catalogue for your organization.\n",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "description": "Which library to list.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "org",
+                "coderpad"
+              ],
+              "default": "org"
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "description": "Only return questions changed after this RFC 3339 instant.",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2026-01-31T12:00:00Z"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Continue after the position of a previous page. Opaque; take it from `next_page` rather than building it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Items per page, at most 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of catalogue items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentItemList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "`library=coderpad` was requested and your plan does not include the CoderPad question library.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ContentCatalogueDisabled"
+          },
+          "429": {
+            "description": "Rate limit exceeded. `Retry-After` says when to try again."
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/organization/pad_feedbacks": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "listOrganizationPadFeedbacks",
+        "summary": "List feedback sent from your organization's pads",
+        "description": "Lists the reports sent through the \"Send feedback\" dialog inside your organization's pads\n(connection, code execution, playback, language issues, etc.), newest first. Feedback on\ndeleted pads and on sandbox pads is not included. Only available to organization admins\n(owners) and CoderPad staff; the organization's pad index setting does not apply here.\nFeedback is only collected for organizations that opted in to this feature (contact\nsupport to enable it); for other organizations this endpoint returns 403. Opting out\nstops collection and hides previously collected feedback.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of pad feedback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PaginatedResponse"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "pad_feedbacks"
+                      ],
+                      "properties": {
+                        "pad_feedbacks": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PadFeedback"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/PadFeedbackDisabled"
+          },
+          "404": {
+            "$ref": "#/components/responses/OrganizationNotFound"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
           }
         ]
       }
@@ -5382,6 +5922,10 @@
           "question[custom_database_id]": {
             "type": "string",
             "pattern": "^[0-9]+$"
+          },
+          "question[is_draft]": {
+            "type": "boolean",
+            "description": "On creation only, save the question as a draft."
           }
         }
       },
@@ -5463,6 +6007,9 @@
           "ai_assist_custom_system_prompt": {
             "type": "string",
             "description": "Custom AI Assist system prompt. Enterprise plans only."
+          },
+          "is_draft": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6490,12 +7037,864 @@
             "format": "email"
           }
         }
+      },
+      "AddExternalQuestionRequest": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "language"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "description": "Your identifier for the question. It does not have to exist in CoderPad; it is kept on the pad's `added_question` event (`GET /pads/{id}/events`)."
+          },
+          "title": {
+            "type": "string",
+            "description": "The title shown to the participants."
+          },
+          "language": {
+            "type": "string",
+            "description": "A language key, or a project template slug for a multi-file environment; see Languages in the introduction."
+          },
+          "project_template_version": {
+            "type": "string",
+            "description": "For a project template, the template version to use. Defaults to the latest."
+          },
+          "contents": {
+            "type": "string",
+            "description": "Starter code, for single-file languages."
+          },
+          "file_contents": {
+            "type": "array",
+            "description": "Starter files, for project templates. Merged over the template's own files. At most 400 entries and 4 MiB of `contents` in total; above either bound the request is refused with 413 and nothing is added.",
+            "items": {
+              "$ref": "#/components/schemas/ExternalQuestionFile"
+            }
+          },
+          "candidate_instructions": {
+            "type": "array",
+            "description": "Instructions shown to the candidate, as a list of steps. Each step has Markdown `instructions` and optionally a `name`, `default_visible` (`false` hides the step until the interviewer reveals it) and the `files` it concerns.",
+            "items": {
+              "type": "object",
+              "required": [
+                "instructions"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "instructions": {
+                  "type": "string"
+                },
+                "default_visible": {
+                  "type": "boolean"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "solution": {
+            "type": "string",
+            "description": "A reference solution, visible to the interviewer only."
+          },
+          "custom_database_id": {
+            "type": "integer",
+            "description": "The ID of a verified custom database of your organization to attach, for languages and project templates that support databases."
+          },
+          "ai_assist_enabled": {
+            "type": "boolean",
+            "description": "Whether AI Assist is available on the new environment. The environment's AI chats can also be configured with `ai_chat_model` (or `ai_shared_chat_model` / `ai_private_chat_model`), `ai_chat_assist_mode`, `ai_chat_system_prompt` (or `ai_shared_chat_system_prompt` / `ai_private_chat_system_prompt`), `ai_interviewer_commands` and `interview_coach`, in the same shapes as a question's AI settings."
+          }
+        }
+      },
+      "ExternalQuestionFile": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The path of the file in the environment, for example `src/main.py`. Required."
+          },
+          "contents": {
+            "type": "string",
+            "description": "The text of the file. Required unless `url` or `delete` is set."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "For a large file, a URL the file is downloaded from when the environment starts, instead of `contents`. Not counted in the 4 MiB text bound."
+          },
+          "delete": {
+            "type": "boolean",
+            "description": "`true` removes the template file at this path instead of adding one."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hide the file from the candidate."
+          }
+        }
+      },
+      "ContentItemsVocabularyResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Ok"
+          },
+          {
+            "type": "object",
+            "required": [
+              "contract",
+              "source_app",
+              "external_kind",
+              "locale",
+              "tags",
+              "languages",
+              "project_templates",
+              "difficulties",
+              "modalities",
+              "links"
+            ],
+            "properties": {
+              "contract": {
+                "type": "string",
+                "enum": [
+                  "coderpad.platform.templates.content-item.v1"
+                ]
+              },
+              "source_app": {
+                "type": "string",
+                "enum": [
+                  "interview"
+                ]
+              },
+              "external_kind": {
+                "type": "string",
+                "enum": [
+                  "interview_question"
+                ]
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "description": "CoderPad's question tags, as `tags` of a catalogue item names them.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "languages": {
+                "type": "array",
+                "description": "Every language key, sorted.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "project_templates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "slug",
+                    "name",
+                    "category"
+                  ],
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "difficulties": {
+                "type": "array",
+                "description": "The question bank's difficulties with the catalogue level each maps to.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "native",
+                    "value",
+                    "difficulty_level"
+                  ],
+                  "properties": {
+                    "native": {
+                      "type": "string",
+                      "enum": [
+                        "easy",
+                        "medium",
+                        "hard"
+                      ]
+                    },
+                    "value": {
+                      "type": "integer"
+                    },
+                    "difficulty_level": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "modalities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "pad_type",
+                    "modality"
+                  ],
+                  "properties": {
+                    "pad_type": {
+                      "type": "string"
+                    },
+                    "modality": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "links": {
+                "type": "object",
+                "description": "Dashboard URL templates; replace `{external_id}` with the item's `external_id`.",
+                "required": [
+                  "item",
+                  "coderpad_catalog_item",
+                  "review_draft",
+                  "edit"
+                ],
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "example": "https://app.coderpad.io/dashboard/questions/all/{external_id}"
+                  },
+                  "coderpad_catalog_item": {
+                    "type": "string"
+                  },
+                  "review_draft": {
+                    "type": "string"
+                  },
+                  "edit": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PadArtifactsIndex": {
+        "type": "object",
+        "required": [
+          "version",
+          "pad",
+          "generated_at",
+          "artifacts"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Schema version of the index and of the artifacts it lists.",
+            "example": 1
+          },
+          "pad": {
+            "type": "string",
+            "description": "The pad's id.",
+            "example": "K8M3X2PQ"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PadArtifact"
+            }
+          }
+        }
+      },
+      "PadArtifact": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Path of the artifact, unique within the pad.",
+            "example": "environments/javascript/end.json"
+          },
+          "kind": {
+            "type": "string",
+            "description": "What the artifact holds: `session` (identity, interview bounds, participants, environments with their question, activity), `transcript`, `ai_chats`, `events`, `environment_start` / `environment_end` (an environment's files as `[{ path, contents }]`), `environment_patch` (unified diff, start vs end), `environment_commits` (an environment's git commits and uncommitted changes, `environments/<env>/commits.json`; only for environments created with Changes by commit, and possibly listed a short while after the rest), `drawing` (rendered PNG), `drawing_scene` (raw board), `upload` (a file uploaded to the pad's review).\n",
+            "enum": [
+              "session",
+              "transcript",
+              "ai_chats",
+              "events",
+              "environment_start",
+              "environment_end",
+              "environment_patch",
+              "environment_commits",
+              "drawing",
+              "drawing_scene",
+              "upload"
+            ]
+          },
+          "content_type": {
+            "type": "string",
+            "example": "application/json"
+          },
+          "bytes": {
+            "type": "integer",
+            "example": 4096
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Hex digest of the artifact's contents."
+          },
+          "signed_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where to download the artifact from, valid for 24 hours. Absent when the object is not readable at the moment."
+          }
+        }
+      },
+      "ContentItem": {
+        "type": "object",
+        "description": "A question as a catalogue item, in the shape of CoderPad Hire's `content-item.v1` contract (`fact_data`). Metadata only; the question's content stays in the question bank.",
+        "required": [
+          "external_kind",
+          "external_id",
+          "external_version",
+          "item_kind",
+          "owner_org",
+          "team",
+          "owner_user",
+          "visibility",
+          "status",
+          "title",
+          "locale",
+          "difficulty_level",
+          "duration_minutes",
+          "modality",
+          "has_private_content",
+          "author_ref",
+          "license",
+          "leak_status",
+          "tags",
+          "seen_at"
+        ],
+        "properties": {
+          "external_kind": {
+            "type": "string",
+            "enum": [
+              "interview_question"
+            ]
+          },
+          "external_id": {
+            "type": "string",
+            "description": "The question ID, as a string.",
+            "example": "1842"
+          },
+          "external_version": {
+            "type": "string",
+            "description": "The question's last modification instant; a new value means the item changed.",
+            "example": "2026-01-31T12:00:00.000000Z"
+          },
+          "item_kind": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "project",
+              "sql",
+              "take_home",
+              "document_exercise"
+            ],
+            "description": "The medium of the question. `take_home` is a single-file question made for take-homes; a spreadsheet question is a `document_exercise`."
+          },
+          "owner_org": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Your organization's global ID. `null` for CoderPad's own questions and for questions of an account without an organization."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Always `null`; questions are not scoped to teams."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_user": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A pseudonymous reference to the question's author (the same value as `author_ref`); `null` when the author's account is gone."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "org",
+              "owner",
+              "coderpad_catalog"
+            ],
+            "description": "`org` for a shared question, `owner` for a question only its author and the organization owners see, `coderpad_catalog` for CoderPad's example questions."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en"
+            ]
+          },
+          "difficulty_level": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  2,
+                  3,
+                  4,
+                  null
+                ],
+                "description": "The question's difficulty on the catalogue's 1\u20135 scale (easy 2, medium 3, hard 4); `null` when unset."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "native_difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "description": "The question's difficulty as the question bank names it. Absent when unset."
+          },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "The default take-home time limit, when the question has one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "live",
+              "async",
+              "either"
+            ],
+            "description": "From the question's pad type (`live`, `take_home`, `any`)."
+          },
+          "has_private_content": {
+            "type": "boolean",
+            "description": "Whether the question has a solution, graded test cases or a custom AI Assist prompt in the question bank. Never the material itself."
+          },
+          "author_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A pseudonymous reference to the author, never a name or an e-mail."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "org",
+              "coderpad",
+              "generated"
+            ],
+            "description": "`generated` for a question drafted from a question generation request."
+          },
+          "leak_status": {
+            "type": "string",
+            "enum": [
+              "clear"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The language key or project template slug. Absent for a question with variants."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CoderPad's tags on an example question; empty for an organization's questions."
+          },
+          "seen_at": {
+            "type": "string",
+            "description": "The instant this metadata was last changed; the watermark for `updated_since`.",
+            "example": "2026-01-31T12:00:00.000000Z"
+          }
+        }
+      },
+      "ContentItemList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Ok"
+          },
+          {
+            "type": "object",
+            "required": [
+              "contract",
+              "source_app",
+              "library",
+              "items",
+              "total"
+            ],
+            "properties": {
+              "next_page": {
+                "type": "string",
+                "format": "uri",
+                "description": "URL of the next page, carrying its `cursor`. Absent on the last page."
+              },
+              "total": {
+                "type": "integer",
+                "description": "Number of items matching the library and `updated_since`, across all pages."
+              },
+              "contract": {
+                "type": "string",
+                "enum": [
+                  "coderpad.platform.templates.content-item.v1"
+                ]
+              },
+              "source_app": {
+                "type": "string",
+                "enum": [
+                  "interview"
+                ]
+              },
+              "library": {
+                "type": "string",
+                "enum": [
+                  "org",
+                  "coderpad"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ContentItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PadFeedback": {
+        "type": "object",
+        "description": "A report sent through the \"Send feedback\" dialog inside a pad.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "pad_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Slug of the pad the feedback was sent from."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "description": "The problem area picked in the dialog, e.g. `Issue with running my code`."
+          },
+          "option": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The more specific issue, language or project picked under the category."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Free-text details written by the person reporting the issue."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Slug of the pad environment that was active when the feedback was sent."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key_bindings": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Editor key bindings in use, e.g. `Standard`, `Vim` or `Emacs`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "browser_info": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Browser, operating system and screen details captured when the feedback was sent."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Email of the signed-in user who sent the feedback, read from their account at\nrequest time (so it reflects account anonymization). `null` for anonymous\nparticipants: no email is stored for them.\n"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
       }
     },
     "securitySchemes": {
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "PadId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "The pad ID, as shown in the pad URL.",
+        "schema": {
+          "type": "string",
+          "example": "AFQ2K9A3"
+        }
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "description": "One-based page number.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "Sort": {
+        "name": "sort",
+        "in": "query",
+        "description": "`created_at` or `updated_at`, optionally followed by `,asc` or `,desc` (descending by default). For example, `updated_at,asc` sorts from least to most recently updated.\n",
+        "schema": {
+          "type": "string",
+          "default": "created_at,desc",
+          "enum": [
+            "created_at",
+            "created_at,asc",
+            "created_at,desc",
+            "updated_at",
+            "updated_at,asc",
+            "updated_at,desc"
+          ]
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "The API key is invalid, or you cannot access this resource.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "Invalid API key"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The resource does not exist or is not visible to you.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "Pad not found"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "The request carries more than can be added to a pad in one call; `message` says which bound.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "file_contents holds 512 files; at most 400 files can be added to a pad inline"
+            }
+          }
+        }
+      },
+      "ContentCatalogueDisabled": {
+        "description": "The content catalogue is not enabled for your organization. `code` identifies the reason for machine readers.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "templates-p1-2.lever.off"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "The content catalogue is not enabled for this organization.",
+              "code": "templates-p1-2.lever.off"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "The request is malformed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "Bad request: invalid language"
+            }
+          }
+        }
+      },
+      "OrganizationNotFound": {
+        "description": "Your account does not belong to an organization.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "ERROR",
+              "message": "Organization not Found"
+            }
+          }
+        }
+      },
+      "PadFeedbackDisabled": {
+        "description": "Persisted pad feedback is not enabled for your organization.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     }
   }
