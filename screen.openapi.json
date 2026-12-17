@@ -1539,6 +1539,271 @@
           }
         }
       }
+    },
+    "/v1.1/campaigns/{campaign_id}/automation": {
+      "get": {
+        "description": "Returns the rules applied to each candidate once their test is completed, as the Automation tab of the Screen interface saves them: enabled: false with no rules when the test has none.",
+        "operationId": "campaignAutomation",
+        "parameters": [
+          {
+            "description": "id of the test campaign",
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign_automation"
+                },
+                "example": {
+                  "enabled": false,
+                  "rules": []
+                }
+              }
+            },
+            "description": "the automation of the test campaign"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "test campaign not found"
+          }
+        },
+        "summary": "Get the automation of a test campaign",
+        "tags": [
+          "Campaigns"
+        ]
+      },
+      "put": {
+        "description": "Replaces the rules applied to each candidate once their test is completed, the same way the Automation tab of the Screen interface saves them. A rule sets the approval status of a candidate nobody has decided on yet, or adds tags, when their score or comparative score meets a threshold. Candidates whose test needs a manual review keep going through it. enabled: false removes the automation from the test. Requires test automation on the account.",
+        "operationId": "saveCampaignAutomation",
+        "parameters": [
+          {
+            "description": "id of the test campaign",
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/campaign_automation"
+              }
+            }
+          },
+          "description": "the automation to set",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign_automation"
+                }
+              }
+            },
+            "description": "the automation as saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "bad request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "test automation is not available on this account (AutomationNotEnabled), or the caller is not permitted to manage tests"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "test campaign not found"
+          }
+        },
+        "summary": "Set the automation of a test campaign",
+        "tags": [
+          "Campaigns"
+        ]
+      }
+    },
+    "/v1.1/campaigns/{campaign_id}/insights": {
+      "get": {
+        "description": "Returns the statistics of the test, the same data as the Insights tab of the Screen interface.",
+        "operationId": "campaignInsights",
+        "parameters": [
+          {
+            "description": "id of the test campaign to be fetched",
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignInsightsResult"
+                }
+              }
+            },
+            "description": "the test campaign insights"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "the caller is not permitted to access candidates"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "test campaign not found"
+          }
+        },
+        "summary": "Get test campaign insights",
+        "tags": [
+          "Campaigns"
+        ]
+      }
+    },
+    "/v1.1/tests/{id}/questions/{questionId}/playback-events": {
+      "get": {
+        "description": "Returns what the candidate did while answering the question, as replayed in the detailed report: edits, pastes, test runs, focus changes, IDE navigation, etc. Available for every question type, once the test is completed, waiting for a manual review or aborted.",
+        "operationId": "playbackEvents",
+        "parameters": [
+          {
+            "description": "id of the test session",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "description": "global id of the question, as published in questions[].id by GET /tests/{id}",
+            "in": "path",
+            "name": "questionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            },
+            "description": "whether to also return the event types left out by default because of their volume: text selections, diagnostics, terminal output, file openings and the file changes made outside the editor",
+            "in": "query",
+            "name": "include_verbose_events"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/playback_events"
+                },
+                "example": {
+                  "events": []
+                }
+              }
+            },
+            "description": "return the playback events"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "bad request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "no question found for this id in this test"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkApiExceptionSerialized"
+                }
+              }
+            },
+            "description": "the test is not completed yet"
+          }
+        },
+        "summary": "Get the playback events of a question",
+        "tags": [
+          "Tests"
+        ]
+      }
     }
   },
   "components": {
@@ -4742,6 +5007,2039 @@
           }
         },
         "description": "a test campaign"
+      },
+      "campaign_automation": {
+        "type": "object",
+        "description": "the rules applied to each candidate once their test is completed, as the Automation tab of the Screen interface saves them",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "whether the test has an automation. Writing false removes it from the test, and rules must then be left out",
+            "example": true
+          },
+          "rules": {
+            "type": "array",
+            "description": "the rules, in the order they are evaluated; at least one when enabled",
+            "items": {
+              "$ref": "#/components/schemas/campaign_automation_rule"
+            }
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "campaign_automation_action": {
+        "type": "object",
+        "description": "what happens to a candidate whose result satisfies every condition of the rule: an UPDATE_APPROVAL_STATUS action carries a value, an ADD_TAGS action carries tags",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "description": "the tags an ADD_TAGS action adds to the candidate, at least one",
+            "example": [
+              "shortlist"
+            ],
+            "items": {
+              "type": "string",
+              "description": "the tags an ADD_TAGS action adds to the candidate, at least one",
+              "example": "[\"shortlist\"]"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "UPDATE_APPROVAL_STATUS sets the candidate's approval status, when no recruiter has decided yet; ADD_TAGS adds tags to the candidate",
+            "enum": [
+              "UPDATE_APPROVAL_STATUS",
+              "ADD_TAGS"
+            ],
+            "example": "UPDATE_APPROVAL_STATUS"
+          },
+          "value": {
+            "type": "string",
+            "description": "the approval status an UPDATE_APPROVAL_STATUS action sets: PASSED, REJECTED or TO_REVIEW",
+            "enum": [
+              "PASSED",
+              "REJECTED",
+              "TO_REVIEW"
+            ],
+            "example": "PASSED"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "campaign_automation_condition": {
+        "type": "object",
+        "description": "a comparison a candidate's result must satisfy for the rule to apply",
+        "properties": {
+          "operator": {
+            "type": "string",
+            "description": "the comparison: GTE (greater than or equal), LT (lower than) or EQUALS",
+            "enum": [
+              "GTE",
+              "LT",
+              "EQUALS"
+            ],
+            "example": "GTE"
+          },
+          "type": {
+            "type": "string",
+            "description": "the result compared: POINT_SCORE is the candidate's score in percent, COMPARATIVE_SCORE the percentage of candidates of the community the candidate scored better than",
+            "enum": [
+              "POINT_SCORE",
+              "COMPARATIVE_SCORE"
+            ],
+            "example": "POINT_SCORE"
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the threshold the result is compared to, in percent, between 0 and 100",
+            "example": 70
+          }
+        },
+        "required": [
+          "operator",
+          "type",
+          "value"
+        ]
+      },
+      "campaign_automation_rule": {
+        "type": "object",
+        "description": "a rule of the automation: every action applies to a candidate whose result satisfies every condition",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "description": "what happens to the candidate, at least one action",
+            "items": {
+              "$ref": "#/components/schemas/campaign_automation_action"
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "description": "the conditions a candidate's result must all satisfy, at least one",
+            "items": {
+              "$ref": "#/components/schemas/campaign_automation_condition"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "whether the rule runs; a paused rule is kept but never applied. Defaults to true",
+            "example": true
+          }
+        }
+      },
+      "CampaignCandidateFeedbackRatingsInsights": {
+        "type": "object",
+        "description": "the ratings the candidates gave the test once they finished it",
+        "properties": {
+          "distribution": {
+            "type": "array",
+            "description": "the candidate count of each rating",
+            "items": {
+              "$ref": "#/components/schemas/CampaignRatingCountInsights"
+            }
+          },
+          "sample_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates rated the test",
+            "example": 45
+          }
+        }
+      },
+      "CampaignCandidatesInsights": {
+        "type": "object",
+        "description": "how the candidates of the test break down",
+        "properties": {
+          "by_approval_status": {
+            "type": "array",
+            "description": "the candidate count of each approval status, among TO_REVIEW, PASSED and REJECTED. Only the candidates a recruiter can review are counted",
+            "items": {
+              "$ref": "#/components/schemas/CampaignStatusCountInsights"
+            }
+          },
+          "by_tag": {
+            "type": "array",
+            "description": "the candidate count of each tag. A candidate carrying several tags is counted under each of them",
+            "items": {
+              "$ref": "#/components/schemas/CampaignTagCountInsights"
+            }
+          },
+          "by_test_status": {
+            "type": "array",
+            "description": "the candidate count of each test status, among waiting, in progress, completed, need review, aborted, expired and canceled",
+            "items": {
+              "$ref": "#/components/schemas/CampaignStatusCountInsights"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates the test holds, whether or not their invitation reached them",
+            "example": 120
+          }
+        }
+      },
+      "CampaignInsightsResult": {
+        "type": "object",
+        "description": "the statistics of a test campaign (the same data as the Insights tab)",
+        "properties": {
+          "candidate_feedback_ratings": {
+            "$ref": "#/components/schemas/CampaignCandidateFeedbackRatingsInsights"
+          },
+          "candidates": {
+            "$ref": "#/components/schemas/CampaignCandidatesInsights"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the test id",
+            "example": 121
+          },
+          "invitations": {
+            "$ref": "#/components/schemas/CampaignInvitationsInsights"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/CampaignScoresInsights"
+          },
+          "time_spent_seconds": {
+            "$ref": "#/components/schemas/CampaignTimeSpentInsights"
+          }
+        }
+      },
+      "CampaignInvitationsInsights": {
+        "type": "object",
+        "description": "the invitations sent over the current calendar month and the eleven before it",
+        "properties": {
+          "by_month": {
+            "type": "array",
+            "description": "the candidate count of each month of the window, most recent last",
+            "items": {
+              "$ref": "#/components/schemas/CampaignMonthlyInvitationsInsights"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates were invited over the window",
+            "example": 120
+          },
+          "window": {
+            "$ref": "#/components/schemas/CampaignInvitationsWindowInsights"
+          }
+        }
+      },
+      "CampaignInvitationsWindowInsights": {
+        "type": "object",
+        "description": "the calendar months the invitations are counted over",
+        "properties": {
+          "first_month": {
+            "type": "string",
+            "description": "the first month counted, eleven months before the current one",
+            "example": "2025-11"
+          },
+          "last_month": {
+            "type": "string",
+            "description": "the last month counted, the current one, still in progress",
+            "example": "2026-10"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "the timezone the months are cut in",
+            "example": "UTC"
+          }
+        }
+      },
+      "CampaignMonthlyInvitationsInsights": {
+        "type": "object",
+        "description": "how many candidates a month holds",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates were invited that month",
+            "example": 17
+          },
+          "month": {
+            "type": "string",
+            "description": "the month the candidates were invited in",
+            "example": "2026-08"
+          }
+        }
+      },
+      "CampaignRatingCountInsights": {
+        "type": "object",
+        "description": "how many candidates a rating holds",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates gave the rating",
+            "example": 15
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the rating the candidates gave, from 1 to 5",
+            "example": 4
+          }
+        }
+      },
+      "CampaignScoreRangeInsights": {
+        "type": "object",
+        "description": "how many candidates a score range holds",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates scored in the range",
+            "example": 20
+          },
+          "max_exclusive": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the score the next range starts at, in percent. Left out on the last range, which holds a score of 100 too",
+            "example": 70
+          },
+          "min_inclusive": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the lowest score of the range, in percent",
+            "example": 60
+          }
+        }
+      },
+      "CampaignScoresInsights": {
+        "type": "object",
+        "description": "the scores of the candidates who submitted the test",
+        "properties": {
+          "distribution": {
+            "type": "array",
+            "description": "the candidate count of each ten-point score range",
+            "items": {
+              "$ref": "#/components/schemas/CampaignScoreRangeInsights"
+            }
+          },
+          "mean": {
+            "type": "number",
+            "format": "double",
+            "description": "the average score, in percent",
+            "example": 70.25
+          },
+          "sample_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates the scores are computed on",
+            "example": 60
+          }
+        }
+      },
+      "CampaignStatusCountInsights": {
+        "type": "object",
+        "description": "how many candidates a status holds",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates hold the status",
+            "example": 60
+          },
+          "status": {
+            "type": "string",
+            "description": "the status the candidates are counted under",
+            "example": "completed"
+          }
+        }
+      },
+      "CampaignTagCountInsights": {
+        "type": "object",
+        "description": "how many candidates a tag holds",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates carry the tag",
+            "example": 30
+          },
+          "tag": {
+            "type": "string",
+            "description": "the tag the candidates are counted under",
+            "example": "senior"
+          }
+        }
+      },
+      "CampaignTimeSpentInsights": {
+        "type": "object",
+        "description": "how long the candidates who finished the test took",
+        "properties": {
+          "mean": {
+            "type": "number",
+            "format": "double",
+            "description": "the average time spent, in seconds",
+            "example": 1200.5
+          },
+          "median": {
+            "type": "number",
+            "format": "double",
+            "description": "the time spent half of the candidates stayed under, in seconds",
+            "example": 1100.75
+          },
+          "p25": {
+            "type": "number",
+            "format": "double",
+            "description": "the time spent a quarter of the candidates stayed under, in seconds",
+            "example": 900.25
+          },
+          "p75": {
+            "type": "number",
+            "format": "double",
+            "description": "the time spent three quarters of the candidates stayed under, in seconds",
+            "example": 1500.5
+          },
+          "sample_size": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates the time spent is computed on",
+            "example": 60
+          }
+        }
+      },
+      "playback_answer_diagnostic": {
+        "type": "object",
+        "description": "every diagnostic shown after the change",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "message of the diagnostic"
+          },
+          "range": {
+            "$ref": "#/components/schemas/playback_text_range"
+          },
+          "severity": {
+            "type": "string",
+            "description": "severity of the diagnostic, absent when the editor reported an unknown one",
+            "enum": [
+              "ERROR",
+              "WARNING",
+              "INFO",
+              "HINT"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "tool that reported the diagnostic",
+            "example": "typescript"
+          },
+          "tags": {
+            "type": "array",
+            "description": "tags of the diagnostic, as reported by the editor",
+            "items": {
+              "type": "string",
+              "description": "tags of the diagnostic, as reported by the editor"
+            }
+          }
+        }
+      },
+      "playback_answer_diagnostics_changed_data": {
+        "type": "object",
+        "properties": {
+          "diagnostics": {
+            "type": "array",
+            "description": "every diagnostic shown after the change",
+            "items": {
+              "$ref": "#/components/schemas/playback_answer_diagnostic"
+            }
+          }
+        }
+      },
+      "playback_answer_diagnostics_changed_event": {
+        "type": "object",
+        "description": "the diagnostics of the answer editor changed",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_answer_diagnostics_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "ANSWER_DIAGNOSTICS_CHANGED (verbose): the errors, warnings and hints shown in the answer editor of a CODE question changed",
+            "enum": [
+              "ANSWER_DIAGNOSTICS_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_answer_edited_data": {
+        "type": "object",
+        "properties": {
+          "edit_type": {
+            "type": "string",
+            "description": "how the text changed: typed, paste (text copied from the test itself), external_paste (text that does not come from the test, likely copied from outside), cut, undo, redo or answer_reset (the candidate reset the answer to the default code)",
+            "example": "typed"
+          },
+          "inserted_text": {
+            "type": "string",
+            "description": "inserted text, empty for a plain deletion",
+            "example": "return a + b"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based position, in characters, where the change starts",
+            "example": 42
+          },
+          "replaced_length": {
+            "type": "integer",
+            "format": "int32",
+            "description": "number of characters replaced, 0 for a plain insertion",
+            "example": 0
+          }
+        }
+      },
+      "playback_answer_edited_event": {
+        "type": "object",
+        "description": "the candidate edited the answer",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_answer_edited_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "ANSWER_EDITED: the candidate edited the answer of a coding or text question",
+            "enum": [
+              "ANSWER_EDITED"
+            ]
+          }
+        }
+      },
+      "playback_answer_recording_data": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "id of the recording, as in answer.video_answer.recordings[].id of GET /tests/{id}",
+            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
+          }
+        }
+      },
+      "playback_answer_recording_event": {
+        "type": "object",
+        "description": "the candidate acted on a recording of a VIDEO question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_answer_recording_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "CAMERA_ENABLED / CAMERA_DISABLED, MICROPHONE_ENABLED / MICROPHONE_DISABLED: the candidate turned their camera or microphone on / off during a recording. ANSWER_RECORDING_STOPPED: the candidate stopped a recording",
+            "enum": [
+              "CAMERA_ENABLED",
+              "CAMERA_DISABLED",
+              "MICROPHONE_ENABLED",
+              "MICROPHONE_DISABLED",
+              "ANSWER_RECORDING_STOPPED"
+            ]
+          }
+        }
+      },
+      "playback_answer_recording_started_data": {
+        "type": "object",
+        "properties": {
+          "camera_enabled": {
+            "type": "boolean",
+            "description": "whether the camera was enabled when the recording started",
+            "example": true
+          },
+          "microphone_enabled": {
+            "type": "boolean",
+            "description": "whether the microphone was enabled when the recording started",
+            "example": true
+          },
+          "recording_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "id of the recording, as in answer.video_answer.recordings[].id of GET /tests/{id}",
+            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
+          }
+        }
+      },
+      "playback_answer_recording_started_event": {
+        "type": "object",
+        "description": "the candidate started a recording of a VIDEO question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_answer_recording_started_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "ANSWER_RECORDING_STARTED: the candidate started a recording of a VIDEO question",
+            "enum": [
+              "ANSWER_RECORDING_STARTED"
+            ]
+          }
+        }
+      },
+      "playback_breakpoint": {
+        "type": "object",
+        "description": "a breakpoint set in the IDE of a PROJECT question",
+        "properties": {
+          "breakpoint_id": {
+            "type": "string",
+            "description": "id of the breakpoint, shared by the events about the same breakpoint"
+          },
+          "column": {
+            "type": "integer",
+            "format": "int32",
+            "description": "column of the breakpoint, on a line breakpoint",
+            "example": 4
+          },
+          "condition": {
+            "type": "string",
+            "description": "condition the breakpoint stops on",
+            "example": "i > 3"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "whether the breakpoint is enabled",
+            "example": true
+          },
+          "function_name": {
+            "type": "string",
+            "description": "function the breakpoint stops in, on a function breakpoint",
+            "example": "solve"
+          },
+          "line": {
+            "type": "integer",
+            "format": "int32",
+            "description": "line of the breakpoint, on a line breakpoint",
+            "example": 12
+          },
+          "log_message": {
+            "type": "string",
+            "description": "message logged instead of stopping, on a logpoint"
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file, on a line breakpoint",
+            "example": "src/main.py"
+          }
+        }
+      },
+      "playback_breakpoint_event": {
+        "type": "object",
+        "description": "the candidate added, changed or removed a breakpoint in a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_breakpoint"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "BREAKPOINT_ADDED / BREAKPOINT_CHANGED / BREAKPOINT_REMOVED: the candidate added / changed / removed a breakpoint",
+            "enum": [
+              "BREAKPOINT_ADDED",
+              "BREAKPOINT_CHANGED",
+              "BREAKPOINT_REMOVED"
+            ]
+          }
+        }
+      },
+      "playback_debug_session_data": {
+        "type": "object",
+        "properties": {
+          "debug_session_id": {
+            "type": "string",
+            "description": "id of the debug session, shared with its other event"
+          },
+          "name": {
+            "type": "string",
+            "description": "name of the debug configuration",
+            "example": "Python: Current File"
+          }
+        }
+      },
+      "playback_debug_session_event": {
+        "type": "object",
+        "description": "a debug session started or ended in a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_debug_session_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "DEBUG_SESSION_STARTED / DEBUG_SESSION_ENDED: the candidate started / a debug session ended",
+            "enum": [
+              "DEBUG_SESSION_STARTED",
+              "DEBUG_SESSION_ENDED"
+            ]
+          }
+        }
+      },
+      "playback_editor_initialized_data": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "the whole content of the editor, code or text"
+          },
+          "programming_language_id": {
+            "type": "string",
+            "description": "programming language id, as in code_details.programming_language_id. Absent on a question without a programming language, such as a TEXT question",
+            "example": "Python3"
+          }
+        }
+      },
+      "playback_editor_initialized_event": {
+        "type": "object",
+        "description": "the editor was loaded",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_editor_initialized_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 0
+          },
+          "type": {
+            "type": "string",
+            "description": "EDITOR_INITIALIZED: the editor was loaded with a language and a code, each time the candidate opened the question or reloaded the page, or switched languages. The playback also adds one when the code saved for the candidate differs from the edits replayed so far, so the replay always ends on the submitted code",
+            "enum": [
+              "EDITOR_INITIALIZED"
+            ]
+          }
+        }
+      },
+      "playback_event": {
+        "type": "object",
+        "description": "an event of the playback. Its type tells which data it carries. The verbose types are only returned with include_verbose_events=true",
+        "discriminator": {
+          "mapping": {
+            "ANSWER_DIAGNOSTICS_CHANGED": "#/components/schemas/playback_answer_diagnostics_changed_event",
+            "ANSWER_EDITED": "#/components/schemas/playback_answer_edited_event",
+            "ANSWER_RECORDING_STARTED": "#/components/schemas/playback_answer_recording_started_event",
+            "ANSWER_RECORDING_STOPPED": "#/components/schemas/playback_answer_recording_event",
+            "ANSWER_SUBMITTED": "#/components/schemas/playback_signal_event",
+            "BREAKPOINT_ADDED": "#/components/schemas/playback_breakpoint_event",
+            "BREAKPOINT_CHANGED": "#/components/schemas/playback_breakpoint_event",
+            "BREAKPOINT_REMOVED": "#/components/schemas/playback_breakpoint_event",
+            "CAMERA_DISABLED": "#/components/schemas/playback_answer_recording_event",
+            "CAMERA_ENABLED": "#/components/schemas/playback_answer_recording_event",
+            "DEBUG_SESSION_ENDED": "#/components/schemas/playback_debug_session_event",
+            "DEBUG_SESSION_STARTED": "#/components/schemas/playback_debug_session_event",
+            "EDITOR_INITIALIZED": "#/components/schemas/playback_editor_initialized_event",
+            "FILE_CHANGED_ON_DISK": "#/components/schemas/playback_file_content_event",
+            "FILE_CLOSED": "#/components/schemas/playback_file_event",
+            "FILE_CREATED": "#/components/schemas/playback_file_content_event",
+            "FILE_CREATED_ON_DISK": "#/components/schemas/playback_file_content_event",
+            "FILE_DELETED": "#/components/schemas/playback_file_event",
+            "FILE_DELETED_ON_DISK": "#/components/schemas/playback_file_event",
+            "FILE_EDITED": "#/components/schemas/playback_file_edited_event",
+            "FILE_OPENED": "#/components/schemas/playback_file_content_event",
+            "FILE_RENAMED": "#/components/schemas/playback_file_renamed_event",
+            "FILE_SAVED": "#/components/schemas/playback_file_event",
+            "FILE_UPLOADED": "#/components/schemas/playback_file_uploaded_event",
+            "FILE_UPLOAD_ANSWER_CHANGED": "#/components/schemas/playback_file_upload_answer_changed_event",
+            "FULL_SCREEN_ENTERED": "#/components/schemas/playback_signal_event",
+            "FULL_SCREEN_EXITED": "#/components/schemas/playback_signal_event",
+            "IDE_ACTIVE_TAB_CHANGED": "#/components/schemas/playback_ide_tab_event",
+            "IDE_ACTIVE_VIEW_CHANGED": "#/components/schemas/playback_ide_active_view_changed_event",
+            "IDE_EXTENSION_ADDED": "#/components/schemas/playback_ide_extension_added_event",
+            "IDE_EXTENSION_REMOVED": "#/components/schemas/playback_ide_extension_removed_event",
+            "IDE_SESSION_STARTED": "#/components/schemas/playback_ide_session_started_event",
+            "IDE_TAB_CLOSED": "#/components/schemas/playback_ide_tab_event",
+            "IDE_TAB_HIDDEN": "#/components/schemas/playback_ide_tab_event",
+            "IDE_TAB_OPENED": "#/components/schemas/playback_ide_tab_event",
+            "IDE_TAB_SHOWN": "#/components/schemas/playback_ide_tab_event",
+            "MCQ_ANSWER_CHANGED": "#/components/schemas/playback_mcq_answer_changed_event",
+            "MICROPHONE_DISABLED": "#/components/schemas/playback_answer_recording_event",
+            "MICROPHONE_ENABLED": "#/components/schemas/playback_answer_recording_event",
+            "PROJECT_ANSWER_DIAGNOSTICS_CHANGED": "#/components/schemas/playback_project_answer_diagnostics_changed_event",
+            "PROJECT_TESTS_RUN_REQUESTED": "#/components/schemas/playback_signal_event",
+            "PROJECT_TEXT_SELECTION_CHANGED": "#/components/schemas/playback_project_text_selection_changed_event",
+            "QUESTION_ENTERED": "#/components/schemas/playback_signal_event",
+            "QUESTION_EXITED": "#/components/schemas/playback_signal_event",
+            "STATEMENT_TEXT_COPIED": "#/components/schemas/playback_statement_text_copied_event",
+            "TASK_EXECUTION_ENDED": "#/components/schemas/playback_task_execution_ended_event",
+            "TASK_EXECUTION_STARTED": "#/components/schemas/playback_task_execution_started_event",
+            "TERMINAL_COMMAND_ENDED": "#/components/schemas/playback_terminal_command_ended_event",
+            "TERMINAL_COMMAND_OUTPUT_EMITTED": "#/components/schemas/playback_terminal_command_output_emitted_event",
+            "TERMINAL_COMMAND_STARTED": "#/components/schemas/playback_terminal_command_started_event",
+            "TEST_RESULTS_CHANGED": "#/components/schemas/playback_test_results_changed_event",
+            "TEST_RUN_ENDED": "#/components/schemas/playback_test_run_ended_event",
+            "TEST_RUN_STARTED": "#/components/schemas/playback_test_run_started_event",
+            "TEXT_COPIED": "#/components/schemas/playback_text_copied_event",
+            "TEXT_SELECTION_CHANGED": "#/components/schemas/playback_text_selection_changed_event",
+            "WINDOW_FOCUS_GAINED": "#/components/schemas/playback_signal_event",
+            "WINDOW_FOCUS_LOST": "#/components/schemas/playback_signal_event"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/playback_signal_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_editor_initialized_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_answer_edited_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_test_run_started_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_test_run_ended_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_text_copied_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_statement_text_copied_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_mcq_answer_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_upload_answer_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_answer_recording_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_answer_recording_started_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_edited_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_renamed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_terminal_command_started_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_terminal_command_ended_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_test_results_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_ide_session_started_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_ide_tab_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_ide_active_view_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_ide_extension_added_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_ide_extension_removed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_breakpoint_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_debug_session_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_task_execution_started_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_task_execution_ended_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_uploaded_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_terminal_command_output_emitted_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_text_selection_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_project_text_selection_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_answer_diagnostics_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_project_answer_diagnostics_changed_event"
+          },
+          {
+            "$ref": "#/components/schemas/playback_file_content_event"
+          }
+        ]
+      },
+      "playback_events": {
+        "type": "object",
+        "description": "what the candidate did while answering a question, as replayed in the detailed report",
+        "properties": {
+          "events": {
+            "type": "array",
+            "description": "the events, in playback order. Empty when the question has no playback: tests taken before January 2021, and questions other than coding ones before June 2023",
+            "items": {
+              "$ref": "#/components/schemas/playback_event"
+            }
+          }
+        }
+      },
+      "playback_file_content_data": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "the whole content of the file, its initial content on FILE_CREATED; absent on a notebook opened in the editor"
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file in the project",
+            "example": "src/main.py"
+          }
+        }
+      },
+      "playback_file_content_event": {
+        "type": "object",
+        "description": "a file of a PROJECT question was created, opened, or created or changed outside the editor",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_content_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_CREATED: the candidate created a file from the editor. FILE_OPENED (verbose): the candidate opened a file. FILE_CREATED_ON_DISK / FILE_CHANGED_ON_DISK (verbose): a file was created / changed outside the editor, for instance by a command of the terminal",
+            "enum": [
+              "FILE_CREATED",
+              "FILE_OPENED",
+              "FILE_CREATED_ON_DISK",
+              "FILE_CHANGED_ON_DISK"
+            ]
+          }
+        }
+      },
+      "playback_file_data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "path of the file in the project",
+            "example": "src/main.py"
+          }
+        }
+      },
+      "playback_file_diagnostic": {
+        "type": "object",
+        "description": "every diagnostic of the file after the change",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "message of the diagnostic"
+          },
+          "range": {
+            "$ref": "#/components/schemas/playback_text_range"
+          },
+          "severity": {
+            "type": "string",
+            "description": "severity of the diagnostic, absent when the editor reported an unknown one",
+            "enum": [
+              "ERROR",
+              "WARNING",
+              "INFO",
+              "HINT"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "tool that reported the diagnostic",
+            "example": "Pylance"
+          }
+        }
+      },
+      "playback_file_edited_data": {
+        "type": "object",
+        "properties": {
+          "edit_type": {
+            "type": "string",
+            "description": "how the text changed, for instance typed, paste (text copied from the workspace) or external_paste (text that does not come from the workspace, likely copied from outside)",
+            "example": "typed"
+          },
+          "inserted_text": {
+            "type": "string",
+            "description": "inserted text, empty for a plain deletion",
+            "example": "return a + b"
+          },
+          "notebook_cell_index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based index of the notebook cell edited, on a notebook file only",
+            "example": 3
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based position, in characters, where the change starts",
+            "example": 42
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file in the project",
+            "example": "src/main.py"
+          },
+          "replaced_length": {
+            "type": "integer",
+            "format": "int32",
+            "description": "number of characters replaced, 0 for a plain insertion",
+            "example": 0
+          }
+        }
+      },
+      "playback_file_edited_event": {
+        "type": "object",
+        "description": "the candidate edited a file of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_edited_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_EDITED: the candidate edited a file of a PROJECT question in the editor",
+            "enum": [
+              "FILE_EDITED"
+            ]
+          }
+        }
+      },
+      "playback_file_event": {
+        "type": "object",
+        "description": "a file of a PROJECT question was closed, saved or deleted",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_DELETED / FILE_SAVED: the candidate deleted / saved a file from the editor. FILE_CLOSED (verbose): the candidate closed a file. FILE_DELETED_ON_DISK (verbose): a file was deleted outside the editor, for instance by a command of the terminal",
+            "enum": [
+              "FILE_DELETED",
+              "FILE_SAVED",
+              "FILE_CLOSED",
+              "FILE_DELETED_ON_DISK"
+            ]
+          }
+        }
+      },
+      "playback_file_renamed_data": {
+        "type": "object",
+        "properties": {
+          "new_path": {
+            "type": "string",
+            "description": "new path of the file in the project",
+            "example": "src/utils.py"
+          },
+          "old_path": {
+            "type": "string",
+            "description": "previous path of the file in the project",
+            "example": "src/util.py"
+          }
+        }
+      },
+      "playback_file_renamed_event": {
+        "type": "object",
+        "description": "the candidate renamed or moved a file of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_renamed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_RENAMED: the candidate renamed or moved a file of a PROJECT question",
+            "enum": [
+              "FILE_RENAMED"
+            ]
+          }
+        }
+      },
+      "playback_file_upload_answer_changed_data": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "comment of the candidate"
+          },
+          "filename": {
+            "type": "string",
+            "description": "name of the uploaded file, absent when there is none",
+            "example": "solution.pdf"
+          }
+        }
+      },
+      "playback_file_upload_answer_changed_event": {
+        "type": "object",
+        "description": "the candidate changed their answer on a FILE_UPLOAD question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_upload_answer_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_UPLOAD_ANSWER_CHANGED: the candidate uploaded a file, removed it or edited their comment on a FILE_UPLOAD question",
+            "enum": [
+              "FILE_UPLOAD_ANSWER_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_file_uploaded_data": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "name of the uploaded file",
+            "example": "data.csv"
+          },
+          "mime_type": {
+            "type": "string",
+            "description": "MIME type of the uploaded file",
+            "example": "text/csv"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "size of the uploaded file, in bytes",
+            "example": 2048
+          },
+          "target_path": {
+            "type": "string",
+            "description": "where the file was uploaded in the project",
+            "example": "data"
+          }
+        }
+      },
+      "playback_file_uploaded_event": {
+        "type": "object",
+        "description": "the candidate uploaded a file to the project of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_file_uploaded_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "FILE_UPLOADED: the candidate uploaded a file to the project",
+            "enum": [
+              "FILE_UPLOADED"
+            ]
+          }
+        }
+      },
+      "playback_ide_active_view_changed_data": {
+        "type": "object",
+        "properties": {
+          "view_id": {
+            "type": "string",
+            "description": "id of the view in the IDE",
+            "example": "workbench.view.explorer"
+          }
+        }
+      },
+      "playback_ide_active_view_changed_event": {
+        "type": "object",
+        "description": "the candidate switched to another view of the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_ide_active_view_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "IDE_ACTIVE_VIEW_CHANGED: the candidate switched to another view of the IDE, such as the explorer, the search or the debugger",
+            "enum": [
+              "IDE_ACTIVE_VIEW_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_ide_extension_added_data": {
+        "type": "object",
+        "properties": {
+          "extension_id": {
+            "type": "string",
+            "description": "id of the extension",
+            "example": "ms-python.python"
+          },
+          "installed_by_default": {
+            "type": "boolean",
+            "description": "whether the IDE installs the extension by default, rather than the candidate",
+            "example": false
+          }
+        }
+      },
+      "playback_ide_extension_added_event": {
+        "type": "object",
+        "description": "an extension was installed or enabled in the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_ide_extension_added_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "IDE_EXTENSION_ADDED: an extension was installed or enabled in the IDE",
+            "enum": [
+              "IDE_EXTENSION_ADDED"
+            ]
+          }
+        }
+      },
+      "playback_ide_extension_removed_data": {
+        "type": "object",
+        "properties": {
+          "extension_id": {
+            "type": "string",
+            "description": "id of the extension",
+            "example": "ms-python.python"
+          }
+        }
+      },
+      "playback_ide_extension_removed_event": {
+        "type": "object",
+        "description": "an extension was removed or disabled in the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_ide_extension_removed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "IDE_EXTENSION_REMOVED: an extension was removed or disabled in the IDE",
+            "enum": [
+              "IDE_EXTENSION_REMOVED"
+            ]
+          }
+        }
+      },
+      "playback_ide_session_started_data": {
+        "type": "object",
+        "properties": {
+          "active_tab": {
+            "$ref": "#/components/schemas/playback_ide_tab"
+          },
+          "breakpoints": {
+            "type": "array",
+            "description": "the breakpoints already set",
+            "items": {
+              "$ref": "#/components/schemas/playback_breakpoint"
+            }
+          },
+          "installed_extension_ids": {
+            "type": "array",
+            "description": "ids of the installed extensions",
+            "example": [
+              "ms-python.python"
+            ],
+            "items": {
+              "type": "string",
+              "description": "ids of the installed extensions",
+              "example": "[\"ms-python.python\"]"
+            }
+          },
+          "open_tabs": {
+            "type": "array",
+            "description": "every open tab",
+            "items": {
+              "$ref": "#/components/schemas/playback_ide_tab"
+            }
+          },
+          "visible_tabs": {
+            "type": "array",
+            "description": "the visible tabs",
+            "items": {
+              "$ref": "#/components/schemas/playback_ide_tab"
+            }
+          }
+        }
+      },
+      "playback_ide_session_started_event": {
+        "type": "object",
+        "description": "an IDE session of a PROJECT question started",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_ide_session_started_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "IDE_SESSION_STARTED: an IDE session of a PROJECT question started, with the state of the IDE at that moment",
+            "enum": [
+              "IDE_SESSION_STARTED"
+            ]
+          }
+        }
+      },
+      "playback_ide_tab": {
+        "type": "object",
+        "description": "a tab of the IDE of a PROJECT question",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "label shown on the tab",
+            "example": "main.py"
+          },
+          "path": {
+            "type": "string",
+            "description": "path in the project of the file shown in the tab, absent when the tab does not show a file",
+            "example": "src/main.py"
+          }
+        }
+      },
+      "playback_ide_tab_event": {
+        "type": "object",
+        "description": "the candidate acted on a tab of the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_ide_tab"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "IDE_TAB_OPENED / IDE_TAB_CLOSED (verbose): the candidate opened / closed a tab. IDE_TAB_SHOWN / IDE_TAB_HIDDEN (verbose): a tab became visible / hidden. IDE_ACTIVE_TAB_CHANGED: the candidate switched to another tab, data is empty when no tab is active",
+            "enum": [
+              "IDE_TAB_OPENED",
+              "IDE_TAB_CLOSED",
+              "IDE_TAB_SHOWN",
+              "IDE_TAB_HIDDEN",
+              "IDE_ACTIVE_TAB_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_mcq_answer_changed_data": {
+        "type": "object",
+        "properties": {
+          "selected_choice_indexes": {
+            "type": "array",
+            "description": "zero based positions of the choices selected after the change, in mcq_details.choices of GET /tests/{id}",
+            "example": [
+              0,
+              2
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "description": "zero based positions of the choices selected after the change, in mcq_details.choices of GET /tests/{id}"
+            }
+          }
+        }
+      },
+      "playback_mcq_answer_changed_event": {
+        "type": "object",
+        "description": "the candidate changed their selection on an MCQ question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_mcq_answer_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "MCQ_ANSWER_CHANGED: the candidate changed their selection on an MCQ question",
+            "enum": [
+              "MCQ_ANSWER_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_project_answer_diagnostics_changed_data": {
+        "type": "object",
+        "properties": {
+          "diagnostics": {
+            "type": "array",
+            "description": "every diagnostic of the file after the change",
+            "items": {
+              "$ref": "#/components/schemas/playback_file_diagnostic"
+            }
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file in the project",
+            "example": "src/main.py"
+          }
+        }
+      },
+      "playback_project_answer_diagnostics_changed_event": {
+        "type": "object",
+        "description": "the diagnostics of a file of a PROJECT question changed",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_project_answer_diagnostics_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "PROJECT_ANSWER_DIAGNOSTICS_CHANGED (verbose): the errors, warnings and hints reported on a file of a PROJECT question changed",
+            "enum": [
+              "PROJECT_ANSWER_DIAGNOSTICS_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_project_text_selection_changed_data": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "path of the file in the project",
+            "example": "src/main.py"
+          },
+          "selections": {
+            "type": "array",
+            "description": "the selections after the change, one per cursor",
+            "items": {
+              "$ref": "#/components/schemas/playback_selection"
+            }
+          },
+          "trigger": {
+            "type": "string",
+            "description": "what moved the selection, as reported by the IDE",
+            "example": "mouse"
+          }
+        }
+      },
+      "playback_project_text_selection_changed_event": {
+        "type": "object",
+        "description": "the candidate moved the cursor or the selections in a file of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_project_text_selection_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "PROJECT_TEXT_SELECTION_CHANGED (verbose): the candidate moved the cursor or changed the selections in a file of a PROJECT question",
+            "enum": [
+              "PROJECT_TEXT_SELECTION_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_selection": {
+        "type": "object",
+        "description": "a selection, or the cursor position when its length is 0",
+        "properties": {
+          "length": {
+            "type": "integer",
+            "format": "int32",
+            "description": "number of characters selected, 0 for a cursor move",
+            "example": 12
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based position, in characters, where the selection starts",
+            "example": 42
+          }
+        }
+      },
+      "playback_signal_data": {
+        "type": "object"
+      },
+      "playback_signal_event": {
+        "type": "object",
+        "description": "an event whose data is always empty",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_signal_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "ANSWER_SUBMITTED: the candidate submitted the answer. WINDOW_FOCUS_LOST / WINDOW_FOCUS_GAINED: the test window lost / got the focus back. QUESTION_EXITED / QUESTION_ENTERED: the candidate left / opened the question. FULL_SCREEN_ENTERED / FULL_SCREEN_EXITED: the candidate entered / left full screen mode. PROJECT_TESTS_RUN_REQUESTED: the candidate clicked the button running the tests of a PROJECT question",
+            "enum": [
+              "ANSWER_SUBMITTED",
+              "WINDOW_FOCUS_LOST",
+              "WINDOW_FOCUS_GAINED",
+              "QUESTION_EXITED",
+              "QUESTION_ENTERED",
+              "FULL_SCREEN_ENTERED",
+              "FULL_SCREEN_EXITED",
+              "PROJECT_TESTS_RUN_REQUESTED"
+            ]
+          }
+        }
+      },
+      "playback_statement_text_copied_data": {
+        "type": "object",
+        "properties": {
+          "copied_text": {
+            "type": "string",
+            "description": "the copied text"
+          }
+        }
+      },
+      "playback_statement_text_copied_event": {
+        "type": "object",
+        "description": "the candidate copied text from the question statement",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_statement_text_copied_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "STATEMENT_TEXT_COPIED: the candidate copied text from the question statement",
+            "enum": [
+              "STATEMENT_TEXT_COPIED"
+            ]
+          }
+        }
+      },
+      "playback_task_execution_ended_data": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "name of the task",
+            "example": "build"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "id of the execution, shared with its TASK_EXECUTION_STARTED event"
+          }
+        }
+      },
+      "playback_task_execution_ended_event": {
+        "type": "object",
+        "description": "a task ended in the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_task_execution_ended_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TASK_EXECUTION_ENDED: a task of the IDE ended",
+            "enum": [
+              "TASK_EXECUTION_ENDED"
+            ]
+          }
+        }
+      },
+      "playback_task_execution_started_data": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "name of the task",
+            "example": "build"
+          },
+          "reason": {
+            "type": "string",
+            "description": "what started the task, as reported by the IDE"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "id of the execution, shared with its TASK_EXECUTION_ENDED event"
+          }
+        }
+      },
+      "playback_task_execution_started_event": {
+        "type": "object",
+        "description": "a task started in the IDE of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_task_execution_started_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TASK_EXECUTION_STARTED: a task of the IDE started",
+            "enum": [
+              "TASK_EXECUTION_STARTED"
+            ]
+          }
+        }
+      },
+      "playback_terminal_command_ended_data": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "the command",
+            "example": "npm test"
+          },
+          "command_id": {
+            "type": "string",
+            "description": "id of the command, shared with its TERMINAL_COMMAND_STARTED event"
+          },
+          "exit_code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "exit code of the command, absent when the terminal did not report it",
+            "example": 0
+          }
+        }
+      },
+      "playback_terminal_command_ended_event": {
+        "type": "object",
+        "description": "a command ended in the terminal of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_terminal_command_ended_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 18750
+          },
+          "type": {
+            "type": "string",
+            "description": "TERMINAL_COMMAND_ENDED: a command ended in the terminal of a PROJECT question",
+            "enum": [
+              "TERMINAL_COMMAND_ENDED"
+            ]
+          }
+        }
+      },
+      "playback_terminal_command_output_emitted_data": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "description": "id of the command, shared with its TERMINAL_COMMAND_STARTED event"
+          },
+          "output": {
+            "type": "string",
+            "description": "the chunk of output printed"
+          }
+        }
+      },
+      "playback_terminal_command_output_emitted_event": {
+        "type": "object",
+        "description": "a command of the terminal of a PROJECT question printed output",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_terminal_command_output_emitted_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TERMINAL_COMMAND_OUTPUT_EMITTED (verbose): a command printed a chunk of output in the terminal",
+            "enum": [
+              "TERMINAL_COMMAND_OUTPUT_EMITTED"
+            ]
+          }
+        }
+      },
+      "playback_terminal_command_started_data": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "the command",
+            "example": "npm test"
+          },
+          "command_id": {
+            "type": "string",
+            "description": "id of the command, shared with its TERMINAL_COMMAND_ENDED event"
+          }
+        }
+      },
+      "playback_terminal_command_started_event": {
+        "type": "object",
+        "description": "a command started in the terminal of a PROJECT question",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_terminal_command_started_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TERMINAL_COMMAND_STARTED: a command started in the terminal of a PROJECT question",
+            "enum": [
+              "TERMINAL_COMMAND_STARTED"
+            ]
+          }
+        }
+      },
+      "playback_test_case_result": {
+        "type": "object",
+        "description": "the test cases of the test explorer, with their state after the change",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "name of the test case",
+            "example": "test_sum_of_two_numbers"
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file declaring the test case",
+            "example": "tests/test_main.py"
+          },
+          "state": {
+            "type": "string",
+            "description": "state of the test case, as reported by the test framework, so its values depend on the framework",
+            "example": "passed"
+          }
+        }
+      },
+      "playback_test_results_changed_data": {
+        "type": "object",
+        "properties": {
+          "test_cases": {
+            "type": "array",
+            "description": "the test cases of the test explorer, with their state after the change",
+            "items": {
+              "$ref": "#/components/schemas/playback_test_case_result"
+            }
+          }
+        }
+      },
+      "playback_test_results_changed_event": {
+        "type": "object",
+        "description": "the test results of a PROJECT question changed",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_test_results_changed_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TEST_RESULTS_CHANGED: the results shown in the test explorer of a PROJECT question changed",
+            "enum": [
+              "TEST_RESULTS_CHANGED"
+            ]
+          }
+        }
+      },
+      "playback_test_run_ended_data": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "description": "outcome of the test case run, absent when it was not recorded",
+            "enum": [
+              "PASSED",
+              "FAILED"
+            ],
+            "example": "PASSED"
+          },
+          "test_case_index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based index of the test case, absent when the run was not tied to a single test case",
+            "example": 0
+          }
+        }
+      },
+      "playback_test_run_ended_event": {
+        "type": "object",
+        "description": "a test case run of the candidate is over",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_test_run_ended_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 17480
+          },
+          "type": {
+            "type": "string",
+            "description": "TEST_RUN_ENDED: a test case run of the candidate is over",
+            "enum": [
+              "TEST_RUN_ENDED"
+            ]
+          }
+        }
+      },
+      "playback_test_run_started_data": {
+        "type": "object",
+        "properties": {
+          "test_case_index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based index of the test case the candidate ran, absent when the run was not tied to a single test case",
+            "example": 0
+          }
+        }
+      },
+      "playback_test_run_started_event": {
+        "type": "object",
+        "description": "the candidate started running their code on a test case",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_test_run_started_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TEST_RUN_STARTED: the candidate started running their code on a test case",
+            "enum": [
+              "TEST_RUN_STARTED"
+            ]
+          }
+        }
+      },
+      "playback_text_copied_data": {
+        "type": "object",
+        "properties": {
+          "length": {
+            "type": "integer",
+            "format": "int32",
+            "description": "number of characters copied",
+            "example": 12
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "zero based position, in characters, where the copied text starts",
+            "example": 42
+          },
+          "path": {
+            "type": "string",
+            "description": "path of the file the text was copied from, on a PROJECT question only",
+            "example": "src/main.py"
+          },
+          "source_file_length": {
+            "type": "integer",
+            "format": "int32",
+            "description": "number of characters in the file the text was copied from, absent on events recorded before it was captured",
+            "example": 120
+          }
+        }
+      },
+      "playback_text_copied_event": {
+        "type": "object",
+        "description": "the candidate copied text from the editor",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_text_copied_data"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TEXT_COPIED: the candidate copied text from the editor",
+            "enum": [
+              "TEXT_COPIED"
+            ]
+          }
+        }
+      },
+      "playback_text_position": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1-based column",
+            "example": 8
+          },
+          "line": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1-based line",
+            "example": 3
+          }
+        }
+      },
+      "playback_text_range": {
+        "type": "object",
+        "description": "a range of text, its positions are 1-based",
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/playback_text_position"
+          },
+          "start": {
+            "$ref": "#/components/schemas/playback_text_position"
+          }
+        }
+      },
+      "playback_text_selection_changed_event": {
+        "type": "object",
+        "description": "the candidate moved the cursor or the selection in the answer editor",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/playback_selection"
+          },
+          "relative_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "moment of the event in the playback, in milliseconds. On a PROJECT question, the time elapsed since the first event. On any other question, the time the candidate spent on the question: each time they left it and came back counts as one second",
+            "example": 15230
+          },
+          "type": {
+            "type": "string",
+            "description": "TEXT_SELECTION_CHANGED (verbose): the candidate moved the cursor or changed the selection in the answer editor of a CODE or TEXT question",
+            "enum": [
+              "TEXT_SELECTION_CHANGED"
+            ]
+          }
+        }
       }
     },
     "securitySchemes": {
