@@ -2927,6 +2927,15 @@
                 "$ref": "#/components/schemas/QuestionPadType"
               }
             }
+          },
+          {
+            "name": "is_draft",
+            "in": "query",
+            "description": "Return draft questions instead of published ones.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       },
@@ -4876,7 +4885,22 @@
           "401": {
             "description": "Invalid API key."
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only list entries of this type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "single_file",
+                "project_template"
+              ]
+            }
+          }
+        ]
       }
     },
     "/api/languages/{language}": {
@@ -5898,6 +5922,10 @@
           "question[custom_database_id]": {
             "type": "string",
             "pattern": "^[0-9]+$"
+          },
+          "question[is_draft]": {
+            "type": "boolean",
+            "description": "On creation only, save the question as a draft."
           }
         }
       },
@@ -5979,6 +6007,9 @@
           "ai_assist_custom_system_prompt": {
             "type": "string",
             "description": "Custom AI Assist system prompt. Enterprise plans only."
+          },
+          "is_draft": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

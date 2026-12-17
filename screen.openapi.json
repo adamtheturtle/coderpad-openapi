@@ -33,17 +33,24 @@
         "operationId": "campaigns",
         "responses": {
           "200": {
-            "description": "Return an array of test campaigns",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CampaignsResult"
-                  }
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CampaignsResult"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/campaigns_page"
+                    }
+                  ]
                 }
               }
-            }
+            },
+            "description": "an array of test campaigns, or a page of test campaigns when a parameter is passed"
           },
           "401": {
             "description": "Invalid API key.",
@@ -55,7 +62,98 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32",
+                  "default": 50
+                }
+              }
+            },
+            "description": "maximum number of test campaigns to fetch (min: 1, max: 500)",
+            "in": "query",
+            "name": "limit"
+          },
+          {
+            "description": "cursor returned in pagination.next_cursor, to fetch the next page. Send the same filters as for the previous page. When set, sort and order are ignored",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "filter by team id",
+            "in": "query",
+            "name": "team_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "filter by the id of the recruiter who created the test",
+            "in": "query",
+            "name": "creator_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "filter by domain name",
+            "in": "query",
+            "name": "domain",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "filter by archived state",
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "filter by product: screen or qualify",
+            "in": "query",
+            "name": "product",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "default": "id"
+                }
+              }
+            },
+            "description": "sort field: id, name, creation_time, modification_time, last_activity_time",
+            "in": "query",
+            "name": "sort"
+          },
+          {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "default": "asc"
+                }
+              }
+            },
+            "description": "sort order: asc or desc",
+            "in": "query",
+            "name": "order"
+          }
+        ],
+        "description": "Without any of the parameters below, returns every test campaign as an array. With at least one of them, returns a page of test campaigns: pass pagination.next_cursor as cursor, or follow pagination.next_page, to fetch the next page."
       },
       "post": {
         "tags": [
@@ -366,6 +464,23 @@
                   "default": "asc"
                 }
               }
+            }
+          },
+          {
+            "description": "cursor returned in pagination.next_cursor, to fetch the next page. Send the same filters as for the previous page. When set, sort and order are ignored. Cannot be combined with start",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "filter accessible custom questions by their owning team UUID. An unknown team or a team in another company returns NotFoundTeam",
+            "in": "query",
+            "name": "team_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -1898,6 +2013,31 @@
             "description": "the team the test belongs to, one of the teams GET /v1.1/me returns. Defaults to the default team of the token owner",
             "format": "uuid",
             "example": "0558b3e3-b76c-42ea-9435-8da1adb7e232"
+          },
+          "automation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_automation"
+              }
+            ],
+            "description": "the automation applied to each candidate once their test is completed, the same object PUT /v1.1/campaigns/{campaign_id}/automation takes. Left out, the test has no automation. Requires test automation on the account"
+          },
+          "communication": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_communication"
+              }
+            ],
+            "description": "what the candidate receives and reads around the test. Left out, the test follows the communication of its team"
+          },
+          "product": {
+            "type": "string",
+            "description": "the product the test belongs to: SCREEN or QUALIFY. Defaults to SCREEN. QUALIFY requires Qualify to be enabled on the account, takes Qualify questions only (MCQ, free text and video), and never shares the report with the candidate, nor offers AI assist, coding agents or follow-up questions",
+            "enum": [
+              "SCREEN",
+              "QUALIFY"
+            ],
+            "example": "SCREEN"
           }
         },
         "description": "the test to create"
@@ -3345,6 +3485,15 @@
           },
           "project_details": {
             "$ref": "#/components/schemas/SaveProjectDetails"
+          },
+          "product": {
+            "type": "string",
+            "description": "the product the question belongs to. Omitted, a creation makes a SCREEN question and an update keeps the product of the question, which cannot change. QUALIFY requires Qualify on the account and an MCQ, TEXT or VIDEO question",
+            "enum": [
+              "SCREEN",
+              "QUALIFY"
+            ],
+            "example": "SCREEN"
           }
         },
         "description": "Question data to create or update. Same structure as QuestionDetailsResult without the server-owned fields. An unknown property is rejected, so a fetched question cannot be sent back as is: its read-only fields must be stripped first. Top level: 'id', 'version', 'creation_time', 'modification_time', 'from_coderpad_question_bank', 'resources', 'game_details' and 'file_upload_details'. Nested: 'code_details.available_programming_language_ids' and 'project_details.download_url'. 'evaluation.test_report' is read-only too, but it is declared here, so it is refused as a block the question type does not support rather than as an unknown property"
@@ -3614,6 +3763,14 @@
             "description": "if has_more_items is true, point to the first element of the next page",
             "format": "int32",
             "example": 92
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "if has_more_items is true, the cursor to send to fetch the next page, on the endpoints that support it"
+          },
+          "next_page": {
+            "type": "string",
+            "description": "if has_more_items is true, the URL of the next page: the query parameters of the current page with the next cursor, on the endpoints that support it"
           }
         },
         "description": "the pagination config"
@@ -7038,6 +7195,344 @@
             "enum": [
               "TEXT_SELECTION_CHANGED"
             ]
+          }
+        }
+      },
+      "campaign_communication": {
+        "type": "object",
+        "description": "what the candidate receives and reads around the test. With origin CUSTOM, a part left out takes the one of the team",
+        "properties": {
+          "end_page": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_candidate_page"
+              }
+            ],
+            "description": "the page the candidate reads once the test is over. Requires full branding on the account"
+          },
+          "invitation_email": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_invitation_email"
+              }
+            ],
+            "description": "the invitation email"
+          },
+          "logo": {
+            "type": "string",
+            "description": "the logo of the test: the temporary_file_id POST /v1.1/temporary-file answered for a PNG, JPEG or GIF image of at most 4 MB, which requires full branding on the account, or DEFAULT, which a logo left out also takes: a copy of the logo of the team, or of the company when the team has none, made when the test is created, which a later change of the logo of the team does not reach. A URL, such as the one GET /v1.1/campaigns/{campaign_id} answers, is taken as DEFAULT",
+            "example": "DEFAULT"
+          },
+          "origin": {
+            "type": "string",
+            "description": "TEAM: the test follows the communication of its team, and changes with it. A read answers the communication of the team in the other fields, and a write ignores them. CUSTOM: the test has its own, set from the other fields. Sending CUSTOM with what a read answered gives the test the communication of its team as its own, which a later change of the team does not reach",
+            "enum": [
+              "TEAM",
+              "CUSTOM"
+            ],
+            "example": "CUSTOM"
+          },
+          "reminder_emails": {
+            "type": "array",
+            "description": "the reminders, at most 2, in the order they are sent. An empty list sends none. Requires full branding on the account, and candidate reminders turned on on the account for a list that is not empty. With origin CUSTOM, a read answers only the reminders the test sends, its own, and never those of its team",
+            "items": {
+              "$ref": "#/components/schemas/campaign_reminder_email"
+            }
+          },
+          "welcome_page": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_candidate_page"
+              }
+            ],
+            "description": "the page the candidate reads before starting the test. Requires full branding on the account"
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "campaign_candidate_page": {
+        "type": "object",
+        "description": "a page the candidate reads, translated into every language of the test",
+        "properties": {
+          "content": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "description": "the content by locale, in HTML, one entry per language of the test",
+              "example": "{\"en\":\"<p>Good luck!</p>\",\"fr\":\"<p>Bonne chance !</p>\"}"
+            },
+            "description": "the content by locale, in HTML, one entry per language of the test",
+            "example": {
+              "en": "<p>Good luck!</p>",
+              "fr": "<p>Bonne chance !</p>"
+            }
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "description": "the title by locale, one entry per language of the test",
+              "example": "{\"en\":\"Welcome\",\"fr\":\"Bienvenue\"}"
+            },
+            "description": "the title by locale, one entry per language of the test",
+            "example": {
+              "en": "Welcome",
+              "fr": "Bienvenue"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "title"
+        ]
+      },
+      "campaign_invitation_email": {
+        "type": "object",
+        "description": "the email inviting a candidate to the test, the same in every language of the test",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "the body, in HTML. [[TEST_LINK]] is replaced with the link to the test, and [[NAME]] with the candidate name. Without external links allowed on the account, a link other than [[TEST_LINK]], an image or a video is rejected",
+            "example": "<p>Hello [[NAME]],</p><p><a href=\"[[TEST_LINK]]\">Start the test</a></p>"
+          },
+          "subject": {
+            "type": "string",
+            "description": "the subject. [[NAME]] and [[COMPANY]] are replaced with the candidate name and the company name",
+            "example": "Your test for [[COMPANY]]"
+          }
+        },
+        "required": [
+          "body",
+          "subject"
+        ]
+      },
+      "campaign_reminder_email": {
+        "type": "object",
+        "description": "an email reminding a candidate who has not started the test, the same in every language of the test",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "the body, in HTML. [[TEST_LINK]] is replaced with the link to the test, and [[NAME]] with the candidate name. Without external links allowed on the account, a link other than [[TEST_LINK]], an image or a video is rejected",
+            "example": "<p>Hello [[NAME]], your test is still open.</p>"
+          },
+          "delay_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many days after the invitation, or after the start of the access period, the reminder is sent. Shorter than the invitation expiration, and longer than the delay of the reminder before",
+            "example": 3
+          },
+          "subject": {
+            "type": "string",
+            "description": "the subject. [[NAME]] and [[COMPANY]] are replaced with the candidate name and the company name",
+            "example": "Your test is waiting for you"
+          }
+        },
+        "required": [
+          "body",
+          "subject"
+        ]
+      },
+      "campaigns_page": {
+        "type": "object",
+        "description": "Paginated list of test campaigns",
+        "properties": {
+          "campaigns": {
+            "type": "array",
+            "description": "the test campaigns of the current page",
+            "items": {
+              "$ref": "#/components/schemas/CampaignSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/cursor_pagination_config"
+          }
+        }
+      },
+      "CampaignSummary": {
+        "type": "object",
+        "description": "a test campaign of a paginated list",
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "description": "true if the test is archived",
+            "example": false
+          },
+          "candidates": {
+            "$ref": "#/components/schemas/CampaignCandidatesSummary"
+          },
+          "creation_time": {
+            "type": "string",
+            "description": "when the test was created, ISO 8601 in UTC",
+            "example": "2026-01-15T09:30:00Z"
+          },
+          "creator_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "the recruiter who created the test",
+            "example": "8f2a6c1e-3b4d-4e5f-9a0b-1c2d3e4f5a6b"
+          },
+          "domains": {
+            "type": "array",
+            "description": "the domains of the questions of the test",
+            "example": [
+              "Backend"
+            ],
+            "items": {
+              "type": "string",
+              "description": "the domains of the questions of the test",
+              "example": "[\"Backend\"]"
+            }
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "the duration of the test in seconds: the duration of each question plus the target duration of each random question set",
+            "example": 3600
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the test id, the one the other /v1.1 endpoints take",
+            "example": 121
+          },
+          "languages": {
+            "type": "array",
+            "description": "the languages allowed for the test",
+            "example": [
+              "en"
+            ],
+            "items": {
+              "type": "string",
+              "description": "the languages allowed for the test",
+              "example": "[\"en\"]"
+            }
+          },
+          "last_activity_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "the last activity of a candidate of the test, ISO 8601 in UTC",
+                "example": "2026-02-10T08:15:00Z"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modification_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "when the test was last modified, ISO 8601 in UTC",
+                "example": "2026-02-01T14:00:00Z"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "the test name",
+            "example": "Backend Engineer"
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "true if the test is pinned",
+            "example": false
+          },
+          "product": {
+            "type": "string",
+            "description": "the product the test belongs to",
+            "enum": [
+              "MAP",
+              "SCREEN",
+              "QUALIFY"
+            ],
+            "example": "SCREEN"
+          },
+          "question_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32",
+                "description": "the number of questions of the test, an average over several draws when the test holds random question sets. Null when it has not been computed yet",
+                "example": 8
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question_count_exact": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "description": "false when question_count is an estimate, because the test holds random question sets",
+                "example": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "the team the test belongs to",
+            "example": "0558b3e3-b76c-42ea-9435-8da1adb7e232"
+          }
+        }
+      },
+      "cursor_pagination_config": {
+        "type": "object",
+        "description": "the pagination config",
+        "properties": {
+          "has_more_items": {
+            "type": "boolean",
+            "description": "true if there are still some elements to be fetched",
+            "example": true
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the maximum number of elements returned",
+            "example": 50
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "if has_more_items is true, the cursor to send to fetch the next page"
+          },
+          "next_page": {
+            "type": "string",
+            "description": "if has_more_items is true, the URL of the next page: the query parameters of the current page with the next cursor"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "the total number of available elements",
+            "example": 100
+          }
+        }
+      },
+      "CampaignCandidatesSummary": {
+        "type": "object",
+        "description": "the candidates of a test, counted the same way as in the test insights",
+        "properties": {
+          "by_test_status": {
+            "type": "array",
+            "description": "how many candidates each test status holds",
+            "items": {
+              "$ref": "#/components/schemas/CampaignStatusCountInsights"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "how many candidates the test holds",
+            "example": 40
           }
         }
       }
