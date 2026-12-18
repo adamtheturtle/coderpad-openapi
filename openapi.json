@@ -3363,14 +3363,20 @@
                       "type": "string"
                     },
                     "trial_expires_at": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "format": "date-time"
                     },
                     "pads_used": {
                       "type": "integer"
                     },
                     "quota_reset_at": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "format": "date-time"
                     },
                     "unlimited": {
@@ -3378,6 +3384,14 @@
                     },
                     "overages_enabled": {
                       "type": "boolean"
+                    },
+                    "pads_remaining": {
+                      "type": "integer",
+                      "description": "Omitted for unlimited accounts."
+                    },
+                    "billing_cycle_pad_limit": {
+                      "type": "integer",
+                      "description": "Omitted for unlimited accounts."
                     }
                   }
                 },
@@ -5606,6 +5620,18 @@
             ],
             "default": null,
             "title": "Deleted"
+          },
+          "binary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Binary"
           }
         },
         "required": [
@@ -5849,6 +5875,10 @@
               "true",
               "false"
             ]
+          },
+          "question_id": {
+            "type": "string",
+            "description": "Attach or switch to an existing bank question. Requires environments and excludes language and contents."
           }
         },
         "not": {
@@ -5864,7 +5894,25 @@
               "const": "true"
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "question_id",
+                "contents"
+              ]
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "question_id",
+                "language"
+              ]
+            }
+          }
+        ]
       },
       "QuestionForm": {
         "type": "object",
@@ -6223,6 +6271,10 @@
           "deleted": {
             "type": "boolean",
             "description": "Set to `true` to delete the pad."
+          },
+          "question_id": {
+            "type": "integer",
+            "description": "Attach or switch to an existing bank question. Requires environments and excludes language and contents."
           }
         },
         "additionalProperties": false,
@@ -6239,7 +6291,25 @@
               "const": true
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "question_id",
+                "contents"
+              ]
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "question_id",
+                "language"
+              ]
+            }
+          }
+        ]
       },
       "FileContent": {
         "type": "object",
@@ -6258,6 +6328,11 @@
           },
           "deleted": {
             "type": "boolean"
+          },
+          "binary": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Binary files are returned without their contents."
           }
         },
         "additionalProperties": false

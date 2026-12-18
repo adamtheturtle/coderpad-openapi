@@ -821,12 +821,33 @@
           "TemporaryFile"
         ],
         "summary": "Upload a file",
-        "description": "Stores a file and returns the id to reference it with in a later call. The file is the raw request body and must not exceed 52428800 bytes (50 MB). Its 'Content-Length' header is optional, but when it is set it must be the exact byte size of the body: a length smaller than the body stores a truncated file. Uploading requires the same permission as saving a question, which is the only call an upload can be referenced by. An upload no later call has referenced is eventually deleted, so it should be referenced promptly.",
+        "description": "Upload up to 52428800 raw bytes. Use gzip for project questions or PNG, JPEG or GIF for test logos. Project uploads require question management permission and logos require test management permission.",
         "operationId": "upload",
         "requestBody": {
           "description": "the file to store",
           "content": {
             "application/gzip": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "x-max-bytes": 52428800
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "x-max-bytes": 52428800
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "x-max-bytes": 52428800
+              }
+            },
+            "image/gif": {
               "schema": {
                 "type": "string",
                 "format": "binary",
@@ -2102,9 +2123,52 @@
             "description": "the question to add, required on a QUESTION entry",
             "format": "uuid",
             "example": "12221d67-75bd-49ff-83ca-620267e79ed8"
+          },
+          "blocks": {
+            "type": "array",
+            "description": "One optional follow-up on an explicit question. Follow-ups cannot have children.",
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "question_id"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "QUESTION"
+                  ]
+                },
+                "question_id": {
+                  "type": "string",
+                  "description": "the question to add, required on a QUESTION entry",
+                  "format": "uuid",
+                  "example": "12221d67-75bd-49ff-83ca-620267e79ed8"
+                }
+              },
+              "additionalProperties": false
+            }
           }
         },
-        "description": "one entry of the test, in the order candidates take them"
+        "description": "one entry of the test, in the order candidates take them",
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "blocks"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "RANDOM_QUESTION_SET"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       },
       "campaign_settings": {
         "type": "object",
@@ -2279,9 +2343,20 @@
               "description": "the questions the set must never draw, which also means questions added later are drawn. Each of them must be a question of the kind the set draws. Mutually exclusive with included_question_ids",
               "format": "uuid"
             }
+          },
+          "domain_id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Catalogue selector. Cannot be combined with domain."
           }
         },
-        "description": "which questions a random set may draw"
+        "description": "which questions a random set may draw",
+        "not": {
+          "required": [
+            "domain",
+            "domain_id"
+          ]
+        }
       },
       "CampaignResult": {
         "type": "object",
