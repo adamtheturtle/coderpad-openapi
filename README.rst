@@ -131,3 +131,20 @@ successful downloads. Artifact links expire and may contain private data.
 Screen includes campaign insights, automation reads and replacements, and
 question playback with optional verbose events. Saving automation replaces
 the entire configuration. Setting ``enabled`` to false removes it.
+
+Checking for upstream changes
+-----------------------------
+
+Run ``python3 scripts/check_reference.py`` with Python 3.10 or newer.
+The weekly GitHub Actions check reads the public documentation index and
+compares the published methods and paths with both local specifications.
+It also checks each operation and its referenced schemas against the last
+reviewed signatures in ``scripts/reference.json``.
+Changes to examples and descriptions alone do not trigger a report.
+
+Review changed reference links, update the specifications and affected
+clients, then run ``python3 scripts/check_reference.py --update`` to record
+the new signatures.
+Review that diff before merging.
+This check detects upstream changes.
+It cannot establish field parity or verify live account permissions.

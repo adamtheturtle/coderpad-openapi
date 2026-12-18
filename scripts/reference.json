@@ -1,0 +1,427 @@
+{
+  "DELETE /questions/{}": {
+    "contract": "af5e6ba2db806b4d50c09cc7ac822aa964ce353c31b0b03e92cb20bf1758827d",
+    "reference": "https://developers.coderpad.io/reference/deletequestion.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "DELETE /questions/{}/variants/{}": {
+    "contract": "28721e017d2ce4670a1dd35dbda5c223da4f5996945a83aee02e26cd7912ae9c",
+    "reference": "https://developers.coderpad.io/reference/deletequestionvariant.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "DELETE /v1.1/tests/{}": {
+    "contract": "21fcec7a2f7c1d721e63c4a69d7b2783c1d3241f4f24aedc95190560e660a229",
+    "reference": "https://developers.coderpad.io/reference/delete.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "DELETE /v1.1/webhook": {
+    "contract": "a61134302e59c49f7f1e934bd6d78f0441934f626438b0f6bce2044def43de32",
+    "reference": "https://developers.coderpad.io/reference/unsubscribe.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /content_items": {
+    "contract": "e7d89cabb37b16890ba8f55aac2c6de4a18b7e5345f4db122ae7b90533c15ede",
+    "reference": "https://developers.coderpad.io/reference/listcontentitems.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /content_items/vocabulary": {
+    "contract": "4900c9c9b952e386fbce013a154c1e351d0a3176efdfaf2f0e38a7bfe5b39f14",
+    "reference": "https://developers.coderpad.io/reference/getcontentitemsvocabulary.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /languages": {
+    "contract": "845d8d10d1d523a3b00949be7cf3dcfd1c591d91f5f6481d524d81c066e404e3",
+    "reference": "https://developers.coderpad.io/reference/listlanguages.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /languages/{}": {
+    "contract": "247c2541a8fb90b40afedda942be6c43def3d162074f7127f68fa8fcefc03609",
+    "reference": "https://developers.coderpad.io/reference/getlanguage.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization": {
+    "contract": "a5e667938d0a237929bdb732f28415da4e1ed1cbc45f4283569c8652532a9f68",
+    "reference": "https://developers.coderpad.io/reference/getorganization.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization/pad_feedbacks": {
+    "contract": "7ab07f6a3d02b369547736d3340c1baca810183110f3c543f72dba67b9856811",
+    "reference": "https://developers.coderpad.io/reference/listorganizationpadfeedbacks.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization/pads": {
+    "contract": "cbae74e8f2fe10bf0b6ee6405f0537526c111cc24b50cf059c4c525b0785ff3b",
+    "reference": "https://developers.coderpad.io/reference/listorganizationpads.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization/questions": {
+    "contract": "c878b6c68d95fc189cb44827d184d82a738e14cc4c18efeebdf25dd05c27c5e4",
+    "reference": "https://developers.coderpad.io/reference/listorganizationquestions.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization/stats": {
+    "contract": "0c3a84b7e15c597d7dc548da7dccea64caeeadff5a387fffd5c0dfeec5dc0549",
+    "reference": "https://developers.coderpad.io/reference/getorganizationstats.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /organization/users": {
+    "contract": "7bfda374c0b31106c684cb11a15ad6fea147caf9d7bc842efcc0defbae6bb286",
+    "reference": "https://developers.coderpad.io/reference/listorganizationusers.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pad_environments/{}": {
+    "contract": "3f08123ff065b61ddd1387ae7b27a2b3ee2c4a775d5349542a7126e91d662172",
+    "reference": "https://developers.coderpad.io/reference/getpadenvironment.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pad_environments/{}/file": {
+    "contract": "e4e5c9db5eb0750a14e0d9af76aff1e2f76cc94e86f965f6f9e16b4e3861346a",
+    "reference": "https://developers.coderpad.io/reference/getpadenvironmentfile.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pads": {
+    "contract": "b03116068421e3b41b8afad37a7d4cfdfc82a0478588185e292a7ee352184d5a",
+    "reference": "https://developers.coderpad.io/reference/listpads.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pads/{}": {
+    "contract": "71572ea10a93ed905385721ee8de5112ca696ab48da11d08359599c3f5730d96",
+    "reference": "https://developers.coderpad.io/reference/getpad.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pads/{}/artifacts": {
+    "contract": "035a05098e006e385517cb13f5949d84c24c4538548522a58f12d92e5a6bb9f0",
+    "reference": "https://developers.coderpad.io/reference/getpadartifacts.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /pads/{}/events": {
+    "contract": "856238a15c7216ad3bf8c4628776ed6146791582a5a38574cff2af911722cfef",
+    "reference": "https://developers.coderpad.io/reference/listpadevents.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /questions": {
+    "contract": "25d56b04115449520662fbb4fa8f607169a8d80ff19d19d64416bc604c3147c0",
+    "reference": "https://developers.coderpad.io/reference/listquestions.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /questions/{}": {
+    "contract": "59c40a86d9d2b3933db14b1b1c77d5590c8452a5e189bc9e9a6de69602b2881c",
+    "reference": "https://developers.coderpad.io/reference/getquestion.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /questions/{}/variants": {
+    "contract": "b90b18d287174f3240589b40c633c7811740eb302e008882692f810b6e2d3b74",
+    "reference": "https://developers.coderpad.io/reference/listquestionvariants.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /questions/{}/variants/{}": {
+    "contract": "14ca347823671e3edc874611bced3c5c025d20ac6fcab46c4825d5d52190f9b8",
+    "reference": "https://developers.coderpad.io/reference/getquestionvariant.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /quota": {
+    "contract": "c1671ad88230490fc746a937b9ffd69bc486a25c513a25b613f010d83c319d66",
+    "reference": "https://developers.coderpad.io/reference/getquota.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /user": {
+    "contract": "44ba82bc8ef2088ca4fd72345d51464819e95f614c78df1aff0f6621524c0341",
+    "reference": "https://developers.coderpad.io/reference/getuser.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "GET /v1.1/campaigns": {
+    "contract": "019c0e352c79f6d4f25b79aab9078f3682a4a15edc7b518506082729006098ec",
+    "reference": "https://developers.coderpad.io/reference/campaigns-1.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/campaigns/{}": {
+    "contract": "7f0016a93f0dd2746b5fe5f387c5f67544b6f43e261b90f8a93806b4da9e2cb6",
+    "reference": "https://developers.coderpad.io/reference/campaign.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/campaigns/{}/automation": {
+    "contract": "3509d49a36829272c010688cdf44da44aa8536716aad3a8191f42593c2d1973e",
+    "reference": "https://developers.coderpad.io/reference/campaignautomation.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/campaigns/{}/insights": {
+    "contract": "c3fb2ba760b4d6bb78b93ebddc9ded27766d0f4028089f46a24883bc04ac834c",
+    "reference": "https://developers.coderpad.io/reference/campaigninsights.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/me": {
+    "contract": "e98bb1c7b2a4852660b415319ce7c292f123df01f653afc0faa5af31fd4cc3be",
+    "reference": "https://developers.coderpad.io/reference/me-1.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/questions": {
+    "contract": "d843794a8947dbe7d3736b4631264228e60828e2df7e1a7256da55afb8825df3",
+    "reference": "https://developers.coderpad.io/reference/questions-2.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/questions/{}": {
+    "contract": "81bd056cd061d594cfcc9cf9f41e29986c93e84395c0bc6a00b9077eac2c014b",
+    "reference": "https://developers.coderpad.io/reference/question.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/questions/{}/insights": {
+    "contract": "1aa297925ddb1100d7c7721f50f0c31a880f2f254ac38f5cf1a6044a731e56d4",
+    "reference": "https://developers.coderpad.io/reference/questioninsights.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests": {
+    "contract": "81ac06ac4af39bdb14cacd542481a6a5ea0ee621bf2b4b30456d5d63f663d2cb",
+    "reference": "https://developers.coderpad.io/reference/testsstatus.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests/{}": {
+    "contract": "09a2c13281fa651cc3d0adff8f34ef71b003dd7a6699b57b301dbdc937fa5b22",
+    "reference": "https://developers.coderpad.io/reference/teststatus.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests/{}/questions/{}/ai-assist-conversations": {
+    "contract": "0847c67e4393cb112ca900b04d765b70bfa61062af06b48d3e017302e4db7b63",
+    "reference": "https://developers.coderpad.io/reference/aiassistconversations.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests/{}/questions/{}/playback-events": {
+    "contract": "5d1fafa9b53c3514983b89b0c4addcd6500ddb88412ffe4853f26cf287f032a5",
+    "reference": "https://developers.coderpad.io/reference/playbackevents.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests/{}/questions/{}/project": {
+    "contract": "d68356606a38e78a9aeec9471908205e06135bd7d268a7fc5b0d1fe405c984be",
+    "reference": "https://developers.coderpad.io/reference/candidateproject.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/tests/{}/report": {
+    "contract": "3ccd18596ce0a4000a9c95c4bc49c9f86770e1195d96316e75bb33ec501b27bc",
+    "reference": "https://developers.coderpad.io/reference/report.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "GET /v1.1/webhook": {
+    "contract": "1ee87134c97339f78c78fdd5712d8c82759dd9a5c323c1e74bc6d71d009e5950",
+    "reference": "https://developers.coderpad.io/reference/getwebhook.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /pads": {
+    "contract": "5387d9d994eb451dfe40f1fd3601ddf3ad2bc664af34f3ab3e6ac8b22ae1705a",
+    "reference": "https://developers.coderpad.io/reference/createpad.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "POST /pads/{}/add_question": {
+    "contract": "ef4a7d02a69306647f1bca89b2647f3e9c36938564d7af3b833a98e5dfd55c07",
+    "reference": "https://developers.coderpad.io/reference/addexternalquestiontopad.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "POST /questions": {
+    "contract": "090d25e068c35053f2bbb5a79adc3abaca3877f633b0d8f07ca4b16ba5908a7c",
+    "reference": "https://developers.coderpad.io/reference/createquestion-1.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "POST /questions/{}/variants": {
+    "contract": "b1ffd939a69fb3b28b82441df32a83195e3665b3cae09ff44b98b6a25fc11aa3",
+    "reference": "https://developers.coderpad.io/reference/createquestionvariant.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "POST /v1.1/campaigns": {
+    "contract": "fac34ad7fc8fb609a03aa7457be570bf327c688a6563e7a5e838498405e4cb37",
+    "reference": "https://developers.coderpad.io/reference/createcampaign.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/campaigns/{}/actions/send": {
+    "contract": "cf37325da265f98a4cf332b7e21d695072d3290fefe50a3ff7cbcd3a2b79529f",
+    "reference": "https://developers.coderpad.io/reference/send.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/questions": {
+    "contract": "bce997f9d7f0fbaf6f81e1c766681c31a1a36bd602b0de27db73063ae15f0ecb",
+    "reference": "https://developers.coderpad.io/reference/createquestion.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/temporary-file": {
+    "contract": "1a4dbf9b371b60d6e2762c6f8664a065b52ec5503a2de3c12761d914e62d3d2d",
+    "reference": "https://developers.coderpad.io/reference/upload.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/tests/{}/actions/cancel": {
+    "contract": "34e3ad0ae1b28fe7ac08f82b6bd0d3e24d8a7f8d6d0d64dc236d707a4d88a2ee",
+    "reference": "https://developers.coderpad.io/reference/cancel.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/tests/{}/actions/resend": {
+    "contract": "1575a03a8c08e21ee0eb197d7fc2ed76722d9e30b544e9a9b6ecf83d48bc1a61",
+    "reference": "https://developers.coderpad.io/reference/resend.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "POST /v1.1/webhook": {
+    "contract": "ee63ee54257f48ca6f903c7a99f12f2447594571d3a0598e309c730bfd7023e9",
+    "reference": "https://developers.coderpad.io/reference/subscribe.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "PUT /pads/{}": {
+    "contract": "4672f7360e31febdeeb4fe0bd48e6761391cb09ff430114ee8994ee019d25479",
+    "reference": "https://developers.coderpad.io/reference/updatepad.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "PUT /questions/{}": {
+    "contract": "7deef0a6785809e62bec37eda2dea51c084af3bf7a4b725480be52be5a1fe025",
+    "reference": "https://developers.coderpad.io/reference/updatequestion-1.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "PUT /questions/{}/variants/{}": {
+    "contract": "af8d208a6551017e54650d4159c01def8d236b3e0ee5bf4313ab0a93a2f9ded6",
+    "reference": "https://developers.coderpad.io/reference/updatequestionvariant.md",
+    "servers": [
+      "https://app.coderpad.io/api"
+    ]
+  },
+  "PUT /v1.1/campaigns/{}/automation": {
+    "contract": "aa41d35266f3e59c719f9a6610905c67904bcec0db785d9cee758e8c843ea064",
+    "reference": "https://developers.coderpad.io/reference/savecampaignautomation.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  },
+  "PUT /v1.1/questions/{}": {
+    "contract": "16dcbb96d18db76efd743871ffad9bd5ecff3e467ae01fef7e88a1dae6474b5d",
+    "reference": "https://developers.coderpad.io/reference/updatequestion.md",
+    "servers": [
+      "https://screen.coderpad.io/assessment/api",
+      "https://www.codingame.eu/assessment/api"
+    ]
+  }
+}
