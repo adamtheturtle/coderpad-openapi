@@ -31,3 +31,8 @@ jobs:
         run: |
           uvx --with docutils --from vale==3.26.0.1 vale sync
           uvx --with docutils --from vale==3.26.0.1 vale .
+      - name: Check semantic line breaks
+        run: >-
+          git ls-files -z -- '*.md' '*.rst'
+          | xargs -0 --no-run-if-empty
+          uvx --from snapper-fmt==0.13.1 snapper --native --max-width 0 --check
