@@ -1,0 +1,8 @@
+---
+extends: existence
+message: Run Snapper to split sentences onto separate lines.
+level: warning
+# Check plain prose in the source. Rendered paragraphs lose line breaks.
+scope: raw
+nonword: true
+tokens: ['(?m)^[A-Z][^.!?:\n"`<>]*[a-z][.!?] +[A-Z]']
